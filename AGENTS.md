@@ -1,0 +1,162 @@
+# Reglas para agentes de código
+
+Este archivo es la única fuente de reglas para cualquier agente (Claude Code, Antigravity u otro).
+`CLAUDE.md` solo lo importa. No copies estas reglas en otro lado.
+"La responsable" es la dueña del repositorio: ella aprueba especificaciones, dependencias y excepciones.
+
+## 1. Qué es este repositorio y en qué fase está
+
+Es un bot de Telegram que cuenta de qué habla Colombia hoy, a partir de las tendencias de búsqueda de Google Trends de las últimas 24 horas.
+Funcionalidad 1: un resumen corto por categorías: Noticias y política, Deportes, Entretenimiento, y Ciencia y tecnología.
+Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
+Corre gratis en el computador de una persona (localhost, sin Docker).
+Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
+
+**Fase actual: prueba de concepto (PoC) de la fuente de datos.**
+- Opción B (primera a probar): servicio interno de "Tendencias actuales" de Google Trends (batchexecute, RPC `i0OFE`). Trae la categoría de Google, pero no está documentado.
+- Opción A (respaldo): secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias.
+- RSS de Google Trends: trae las tendencias sin categoría.
+- Criterios: gratis, sin clave por persona, estable el día de la sesión, al menos dos tercios de las tendencias con categoría distinta de "Otro", máximo una consulta a Google por día.
+
+Fuera de alcance mientras dure la PoC: el bot de Telegram, el resumen, el detalle y cualquier despliegue.
+
+## 2. Comandos
+
+- Instalar dependencias: `uv sync`
+- Correr todas las pruebas: `uv run pytest`
+- Correr una sola prueba: `uv run pytest tests/test_archivo.py::test_nombre`
+- Revisar estilo: `uv run ruff check`
+- Dar formato: `uv run ruff format`
+
+## 3. Forma de trabajo: especificación, pruebas, código (SDD + TDD)
+
+Especificación:
+- Toda funcionalidad empieza con una especificación en `specs/NNN-nombre.md`, hecha con `specs/_plantilla.md`.
+- Puedes redactar la especificación, pero no escribes código hasta que la responsable la marque como **Aprobada**.
+- Cada criterio de aceptación tiene al menos una prueba.
+
+TDD obligatorio:
+1. Escribe la prueba y muestra la salida fallando.
+2. Implementa lo mínimo para que pase.
+3. Corre la suite completa.
+4. Refactoriza solo con todo en verde.
+
+Pruebas:
+- Prohibido modificar, borrar, saltar o debilitar una prueba existente para que pase, salvo que la responsable lo apruebe o lo indique explícitamente en la sesión.
+- Prohibido mockear la unidad que se prueba. Solo se simulan dependencias externas: Google, Telegram, la red.
+- Prohibidas las pruebas sin aserciones reales.
+- Las pruebas nunca usan la red.
+- Usa respuestas reales guardadas en `tests/fixtures/`, cada una con su fecha de captura.
+
+Git:
+- Una rama por especificación. Nunca trabajes en `main`.
+- Commits pequeños. La prueba va en un commit antes del código que la hace pasar.
+- Cada cambio termina en un pull request que nombra su especificación.
+- Nunca hagas merge.
+
+Alcance:
+- Cambia solo lo que pide la especificación.
+- Si ves otro problema, repórtalo al final sin arreglarlo.
+
+Pregunta antes de:
+- Tomar una decisión de producto o de alcance.
+- Agregar una dependencia.
+- Romper cualquier regla de este archivo.
+
+## 4. Bajo cómputo y bajo costo
+
+Costo:
+- El costo de operación es cero.
+- Sin APIs de pago.
+- Sin claves aparte del token de Telegram.
+- Sin llamadas a modelos de IA mientras el bot corre: la clasificación y el resumen son código determinista.
+
+Consultas a Google:
+- Máximo una consulta por día, compartida por todas las personas.
+- El resultado se guarda en caché 24 horas.
+- La primera pregunta del día dispara la descarga. Si nadie pregunta, no se consulta nada.
+- Prohibidos los procesos programados (cron) y el sondeo periódico para traer datos.
+
+Telegram:
+- El sondeo (`getUpdates`) solo se permite para correr el bot en un computador personal.
+- Cualquier despliegue en un servidor se define en su propia especificación.
+
+Red:
+- El número de llamadas por mensaje recibido es constante.
+- Prohibido hacer peticiones dentro de bucles.
+- Toda petición lleva un tiempo de espera máximo.
+- Reintentos acotados: máximo 2, con espera creciente.
+- Si Google responde 429 (demasiadas peticiones), no se reintenta ese día y se usa la última respuesta guardada.
+
+Límites de Google:
+- Prohibido evadirlos: nada de cambiar el user-agent, usar proxies ni hacer peticiones en paralelo.
+- Prohibidos los navegadores automatizados (Playwright, Selenium o similares): son pesados y difíciles de instalar en un computador no técnico.
+
+Dependencias y almacenamiento:
+- Prefiere la biblioteca estándar de Python.
+- Cada dependencia nueva se justifica (qué evita escribir y cuánto pesa) y se pregunta antes.
+- Guarda datos en archivos locales (JSON o SQLite). Nada de Redis, Postgres ni servicios externos en esta fase.
+
+Respuestas del bot:
+- Solo texto con emojis.
+- Cortas, pero con toda la información que la persona necesita para entender.
+- Primero el resumen. El detalle, solo si la persona lo pide.
+
+Medición:
+- Registra en el log cuántas consultas externas se hacen por día, para mostrar en la sesión que el bot gasta poco.
+
+## 5. La fuente de datos es frágil
+
+- Toda la lectura de Google vive en un solo módulo adaptador.
+- El resto del código recibe datos ya validados, por ejemplo una `Trend` con término y categorías.
+- Si cambia la estructura de la respuesta, el adaptador falla con un error claro.
+- Nunca asignes "Otro" en silencio cuando falta un campo: "Google dijo Otro" y "no encontré la categoría" son casos distintos.
+- Una prueba de contrato compara el adaptador contra respuestas reales guardadas.
+- Plan B: si la consulta falla, el bot usa la última respuesta guardada y le dice a la persona de qué fecha es.
+- Antes de publicar el bot, se revisan los términos de uso de cada fuente.
+
+## 6. Arquitectura simple
+
+Tres partes:
+- Dominio: categorías y resumen. No toca la red.
+- Adaptadores: Google y Telegram.
+- Arranque del bot.
+
+Reglas:
+- El dominio no importa nada de los adaptadores.
+- Máximo 300 líneas por archivo. Funciones cortas.
+- Sin abstracciones "por si acaso": construye solo lo que pide la especificación.
+- Todos los imports van al inicio del archivo.
+- Nombres de variables y funciones en inglés. Los textos que ve la persona van en español (sección 8).
+
+## 7. Secretos: la regla del token
+
+- El token de Telegram solo vive en `.env`, que Git ignora.
+- `.env.example` nunca tiene valores reales.
+- Prohibido imprimir, registrar en logs o mostrar el token.
+- Nunca le pidas a una persona que pegue su token en la conversación: lo pega directamente en `.env`.
+- Si un token aparece en un diff, en un log o en un commit, detente y avisa.
+
+## 8. Textos para las personas
+
+- Todo texto que ve la persona usuaria vive en un solo módulo de textos.
+- Español de Colombia, sin anglicismos, claro para quien no es técnico.
+
+## 9. Sin código legado
+
+- Cuando algo reemplaza a otra cosa, borra lo viejo en el mismo cambio.
+- Prohibido dejar copias con sufijos (`_v2`, `_old`), código comentado, banderas "por si acaso" o "TODO: borrar después".
+
+## 10. Definición de terminado
+
+Un cambio está terminado cuando:
+- [ ] Hubo una prueba fallando antes del código.
+- [ ] `uv run pytest` pasa.
+- [ ] `uv run ruff check` pasa.
+- [ ] Ningún archivo pasa de 300 líneas.
+- [ ] No hay peticiones en bucles ni consultas extra a Google.
+- [ ] No hay secretos en el diff.
+- [ ] La especificación quedó marcada como **Implementada**.
+
+Al terminar, reporta qué verificaste y con qué comando.
+No digas "listo" sin esa evidencia.
