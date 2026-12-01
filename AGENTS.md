@@ -16,7 +16,7 @@ Lo van a usar personas que nunca han programado: el código y las reglas deben l
 - Opción B (primera a probar): servicio interno de "Tendencias actuales" de Google Trends (batchexecute, RPC `i0OFE`). Trae la categoría de Google, pero no está documentado.
 - Opción A (respaldo): secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias.
 - RSS de Google Trends: trae las tendencias sin categoría.
-- Criterios: gratis, sin clave por persona, estable el día de la sesión, al menos dos tercios de las tendencias con categoría distinta de "Otro", máximo una consulta a Google por día.
+- Criterios: gratis, sin clave por persona, estable el día de la sesión, al menos dos tercios de las tendencias con categoría distinta de "Otro", una consulta por fuente y por día (ver sección 4).
 
 Fuera de alcance mientras dure la PoC: el bot de Telegram, el resumen, el detalle y cualquier despliegue.
 
@@ -72,9 +72,12 @@ Costo:
 - Sin llamadas a modelos de IA mientras el bot corre: la clasificación y el resumen son código determinista.
 
 Consultas a Google:
-- Máximo una consulta por día, compartida por todas las personas.
-- El resultado se guarda en caché 24 horas.
-- La primera pregunta del día dispara la descarga. Si nadie pregunta, no se consulta nada.
+- Una consulta por fuente y por día, compartida por todas las personas.
+- Hoy son 2 consultas por día: el servicio interno de Google Trends y el RSS de Google Trends.
+- Si la opción B se descarta, se deja de consultar el servicio interno y entra la opción A: RSS de Google Trends más 4 secciones de Google Noticias, 5 consultas por día.
+- Las consultas van una tras otra, nunca en paralelo.
+- La primera pregunta del día dispara la descarga, solo si nadie consultó antes ese día. Si nadie pregunta, no se consulta nada.
+- Cada respuesta se guarda en SQLite, una tabla por fuente, y sirve de caché por 24 horas.
 - Prohibidos los procesos programados (cron) y el sondeo periódico para traer datos.
 
 Telegram:
