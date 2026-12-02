@@ -29,27 +29,41 @@ class CaptureStore:
                 "http_requests INTEGER NOT NULL, outcome TEXT NOT NULL)"
             )
 
+    def close(self):
+        self._connection.close()
+
     def save(self, source, day, captured_at, body):
         with self._connection:
-            self._connection.execute(
-                f"INSERT INTO {_table(source)} (captured_at, day, body) VALUES (?, ?, ?)",
-                (captured_at, day, body),
-            )
+            self._insert_capture(source, day, captured_at, body)
+
+    def record_capture(self, source, day, captured_at, body, http_requests):
+        """Guarda la respuesta y anota la consulta "ok" juntas: o quedan las dos o ninguna."""
+        with self._connection:
+            self._insert_capture(source, day, captured_at, body)
+            self._insert_query(day, source, http_requests, "ok")
+
+    def _insert_capture(self, source, day, captured_at, body):
+        self._connection.execute(
+            f"INSERT INTO {_table(source)} (captured_at, day, body) VALUES (?, ?, ?)",
+            (captured_at, day, body),
+        )
+
+    def _insert_query(self, day, source, http_requests, outcome):
+        self._connection.execute(
+            "INSERT INTO query_log (day, source, http_requests, outcome) VALUES (?, ?, ?, ?)",
+            (day, source, http_requests, outcome),
+        )
 
     def latest(self, source):
         """Devuelve (cuerpo, fecha y hora de captura) de la más reciente, o None."""
         row = self._connection.execute(
-            f"SELECT body, captured_at FROM {_table(source)} "
-            "ORDER BY captured_at DESC, rowid DESC LIMIT 1"
+            f"SELECT body, captured_at FROM {_table(source)} ORDER BY rowid DESC LIMIT 1"
         ).fetchone()
         return None if row is None else (row[0], row[1])
 
     def log_query(self, day, source, http_requests, outcome):
         with self._connection:
-            self._connection.execute(
-                "INSERT INTO query_log (day, source, http_requests, outcome) VALUES (?, ?, ?, ?)",
-                (day, source, http_requests, outcome),
-            )
+            self._insert_query(day, source, http_requests, outcome)
 
     def queried_today(self, source, day):
         row = self._connection.execute(
@@ -70,6 +84,7 @@ class CaptureStore:
         if found is None:
             raise LookupError(f"No hay capturas guardadas de {source}")
         body, captured_at = found
+        Path(dest_dir).mkdir(parents=True, exist_ok=True)
         path = Path(dest_dir) / f"{source}_{captured_at[:10]}.txt"
         path.write_bytes(body)
         return path
