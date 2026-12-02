@@ -1,0 +1,136 @@
+import urllib.error
+from urllib.parse import parse_qs
+
+import pytest
+
+from tendencias_bot.adapters import google_trends
+from tendencias_bot.adapters.google_trends import (
+    DownloadFailed,
+    RateLimited,
+    build_internal_request,
+    build_rss_request,
+    download,
+)
+
+
+class FakeResponse:
+    def __init__(self, body):
+        self._body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return self._body
+
+
+class FakeNetwork:
+    """Plays a script: each item is a body (bytes) or an exception to raise."""
+
+    def __init__(self, script):
+        self.script = list(script)
+        self.requests = []
+        self.timeouts = []
+
+    def __call__(self, request, timeout=None):
+        self.requests.append(request)
+        self.timeouts.append(timeout)
+        step = self.script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return FakeResponse(step)
+
+
+class FakeSleep:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, seconds):
+        self.calls.append(seconds)
+
+
+def network_error():
+    return urllib.error.URLError("sin conexion")
+
+
+def too_many_requests(url="https://example.test"):
+    return urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+
+
+def test_download_returns_body_and_one_request_when_it_works():
+    network = FakeNetwork([b"example body"])
+
+    body, http_requests = download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert body == b"example body"
+    assert http_requests == 1
+
+
+def test_download_retries_twice_with_growing_waits_then_works():
+    network = FakeNetwork([network_error(), TimeoutError(), b"example body"])
+    sleep = FakeSleep()
+
+    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert body == b"example body"
+    assert http_requests == 3
+    assert len(network.requests) == 3
+    assert sleep.calls == [2, 4]
+
+
+def test_download_fails_after_three_failed_attempts():
+    network = FakeNetwork([network_error(), network_error(), TimeoutError()])
+    sleep = FakeSleep()
+
+    with pytest.raises(DownloadFailed):
+        download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert len(network.requests) == 3
+    assert sleep.calls == [2, 4]
+
+
+def test_download_does_not_retry_on_429():
+    network = FakeNetwork([too_many_requests(), b"never reached"])
+    sleep = FakeSleep()
+
+    with pytest.raises(RateLimited):
+        download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert len(network.requests) == 1
+    assert sleep.calls == []
+
+
+def test_download_passes_a_fifteen_second_timeout():
+    network = FakeNetwork([b"example body"])
+
+    download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert network.timeouts == [15]
+
+
+def test_internal_request_is_a_post_with_rpc_id_and_the_h3_query():
+    request = build_internal_request()
+
+    assert request.get_method() == "POST"
+    assert request.full_url == google_trends.INTERNAL_URL
+    assert "rpcids=i0OFE" in request.full_url
+    form = parse_qs(request.data.decode())
+    assert "f.req" in form
+    assert '[null,null,"CO",0,null,24,1]' in form["f.req"][0]
+
+
+def test_rss_request_uses_the_rss_url_with_get():
+    request = build_rss_request()
+
+    assert request.get_method() == "GET"
+    assert request.full_url == google_trends.RSS_URL
+
+
+@pytest.mark.parametrize("build", [build_internal_request, build_rss_request])
+def test_requests_do_not_set_a_user_agent(build):
+    headers = {name.lower() for name in build().headers}
+
+    assert "user-agent" not in headers
