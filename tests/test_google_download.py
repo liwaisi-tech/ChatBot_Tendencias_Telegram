@@ -1,3 +1,4 @@
+import http.client
 import json
 import urllib.error
 from urllib.parse import parse_qs
@@ -166,3 +167,59 @@ def test_requests_do_not_set_a_user_agent(build):
     headers = {name.lower() for name in build().headers}
 
     assert "user-agent" not in headers
+
+
+DROPPED_CONNECTIONS = [
+    http.client.RemoteDisconnected("cerrada"),
+    ConnectionResetError(),
+    http.client.IncompleteRead(b""),
+]
+
+
+@pytest.mark.parametrize("dropped", DROPPED_CONNECTIONS, ids=lambda error: type(error).__name__)
+def test_download_retries_a_dropped_connection_and_then_works(dropped):
+    network = FakeNetwork([dropped, dropped, b"example body"])
+    sleep = FakeSleep()
+
+    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert body == b"example body"
+    assert http_requests == 3
+    assert sleep.calls == [2, 4]
+
+
+@pytest.mark.parametrize("dropped", DROPPED_CONNECTIONS, ids=lambda error: type(error).__name__)
+def test_download_fails_after_three_dropped_connections(dropped):
+    network = FakeNetwork([dropped, dropped, dropped])
+
+    with pytest.raises(DownloadFailed):
+        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert len(network.requests) == 3
+
+
+def test_download_failed_reports_one_attempt_for_a_4xx():
+    network = FakeNetwork([http_error(403)])
+
+    with pytest.raises(DownloadFailed) as caught:
+        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert caught.value.attempts == 1
+
+
+def test_download_failed_reports_three_attempts_after_three_network_errors():
+    network = FakeNetwork([network_error(), network_error(), network_error()])
+
+    with pytest.raises(DownloadFailed) as caught:
+        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert caught.value.attempts == 3
+
+
+def test_rate_limited_reports_the_real_attempts_when_429_comes_after_a_retry():
+    network = FakeNetwork([http_error(500), too_many_requests()])
+
+    with pytest.raises(RateLimited) as caught:
+        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+
+    assert caught.value.attempts == 2
