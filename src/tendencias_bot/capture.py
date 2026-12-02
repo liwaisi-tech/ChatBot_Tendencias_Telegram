@@ -13,8 +13,9 @@ from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS, CaptureStore
 
 BOGOTA = ZoneInfo("America/Bogota")
-DB_PATH = Path("data") / "tendencias.db"
-FIXTURES_DIR = Path("tests") / "fixtures"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DB_PATH = REPO_ROOT / "data" / "tendencias.db"
+FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,8 @@ def _saved_body(store, source):
         logger.warning(textos.NOTHING_SAVED.format(source=_name(source)))
         return None
     body, captured_at = saved
-    logger.info(textos.USING_SAVED.format(source=_name(source), date=captured_at))
+    readable = datetime.fromisoformat(captured_at).astimezone(BOGOTA).strftime("%Y-%m-%d %H:%M")
+    logger.info(textos.USING_SAVED.format(source=_name(source), date=readable))
     return body
 
 
@@ -90,7 +92,7 @@ def main():
     parser.add_argument("--exportar", action="store_true", help=textos.EXPORT_HELP)
     arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     store = CaptureStore(DB_PATH)
     try:
         if arguments.exportar:
