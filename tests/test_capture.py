@@ -1,4 +1,6 @@
+import http.client
 import logging
+import sqlite3
 import urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -157,3 +159,67 @@ def test_failure_uses_the_latest_saved_capture_and_logs_its_date(store, caplog):
     assert result == {SOURCE_INTERNAL: b"old internal", SOURCE_RSS: b"old rss"}
     messages = " ".join(record.getMessage() for record in caplog.records)
     assert "2026-12-02" in messages
+
+
+def http_error(code):
+    return urllib.error.HTTPError(google_trends.INTERNAL_URL, code, "Error", {}, None)
+
+
+def logged_outcomes(tmp_path):
+    with sqlite3.connect(tmp_path / "tendencias.db") as connection:
+        return connection.execute("SELECT source, outcome FROM query_log").fetchall()
+
+
+@pytest.mark.parametrize(
+    "errors",
+    [[ValueError("raro")], [http.client.RemoteDisconnected("cerrada")] * 3],
+    ids=["ValueError", "RemoteDisconnected"],
+)
+def test_an_unexpected_download_error_does_not_crash_the_capture(store, tmp_path, errors):
+    capture(store, FakeGoogle([b"old internal"], [b"old rss"]), clock_at(2026, 12, 2))
+    failing = FakeGoogle(errors, [b"new rss"])
+
+    result = capture(store, failing, clock_at(2026, 12, 3))
+
+    assert result == {SOURCE_INTERNAL: b"old internal", SOURCE_RSS: b"new rss"}
+    assert (SOURCE_INTERNAL, "failed") in logged_outcomes(tmp_path)
+    assert (SOURCE_RSS, "ok") in logged_outcomes(tmp_path)
+
+
+def test_after_an_unexpected_error_internal_is_not_queried_again_that_day(store):
+    capture(store, FakeGoogle([ValueError("raro")], [b"rss body"]), clock_at(2026, 12, 3))
+    again = FakeGoogle([], [])
+
+    capture(store, again, clock_at(2026, 12, 3, hour=20))
+
+    assert again.requested == []
+
+
+def test_a_403_is_logged_as_one_real_request(store):
+    capture(store, FakeGoogle([http_error(403)], [b"rss body"]), clock_at(2026, 12, 2))
+
+    assert store.day_totals("2026-12-02") == (2, 2)
+
+
+def test_a_500_then_429_is_logged_as_two_real_requests(store):
+    capture(
+        store, FakeGoogle([http_error(500), too_many_requests()], [b"rss"]), clock_at(2026, 12, 2)
+    )
+
+    assert store.day_totals("2026-12-02") == (2, 3)
+
+
+def test_a_successful_capture_leaves_the_body_and_the_query_log_together(store, tmp_path):
+    capture(store, FakeGoogle([b"internal body"], [b"rss body"]), clock_at(2026, 12, 2))
+
+    assert store.latest(SOURCE_INTERNAL)[0] == b"internal body"
+    assert store.latest(SOURCE_RSS)[0] == b"rss body"
+    assert logged_outcomes(tmp_path) == [(SOURCE_INTERNAL, "ok"), (SOURCE_RSS, "ok")]
+    assert store.day_totals("2026-12-02") == (2, 2)
+
+
+def test_the_day_summary_says_pedidos_a_google(store, caplog):
+    with caplog.at_level(logging.INFO):
+        capture(store, FakeGoogle([b"i"], [b"r"]), clock_at(2026, 12, 2))
+
+    assert "pedidos a Google" in caplog.records[-1].getMessage()
