@@ -1,3 +1,4 @@
+import json
 import urllib.error
 from urllib.parse import parse_qs
 
@@ -103,6 +104,32 @@ def test_download_does_not_retry_on_429():
     assert sleep.calls == []
 
 
+def http_error(code):
+    return urllib.error.HTTPError("https://example.test", code, "Error", {}, None)
+
+
+def test_download_does_not_retry_on_4xx_other_than_429():
+    network = FakeNetwork([http_error(403), b"never reached"])
+    sleep = FakeSleep()
+
+    with pytest.raises(DownloadFailed):
+        download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert len(network.requests) == 1
+    assert sleep.calls == []
+
+
+def test_download_retries_on_5xx_like_a_network_error():
+    network = FakeNetwork([http_error(503), http_error(503), b"example body"])
+    sleep = FakeSleep()
+
+    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+
+    assert body == b"example body"
+    assert http_requests == 3
+    assert sleep.calls == [2, 4]
+
+
 def test_download_passes_a_fifteen_second_timeout():
     network = FakeNetwork([b"example body"])
 
@@ -119,7 +146,12 @@ def test_internal_request_is_a_post_with_rpc_id_and_the_h3_query():
     assert "rpcids=i0OFE" in request.full_url
     form = parse_qs(request.data.decode())
     assert "f.req" in form
-    assert '[null,null,"CO",0,null,24,1]' in form["f.req"][0]
+    envelope = json.loads(form["f.req"][0])
+    rpc_id, query_as_text = envelope[0][0][0], envelope[0][0][1]
+    assert rpc_id == "i0OFE"
+    assert isinstance(query_as_text, str)
+    assert json.loads(query_as_text) == [None, None, "CO", 0, None, 24, 1]
+    assert query_as_text == '[null,null,"CO",0,null,24,1]'
 
 
 def test_rss_request_uses_the_rss_url_with_get():
