@@ -2,7 +2,7 @@
 
 ## Estado
 
-Borrador
+Aprobada (2026-12-01)
 
 ## Problema
 
@@ -85,7 +85,7 @@ El segundo nunca se convierte en "Otros": se cuenta aparte en el log.
 
 - **Dado** una captura con tendencias de categoría conocida, de "Otro" y sin categoría
 - **Cuando** se calcula la cobertura
-- **Entonces** el porcentaje es: tendencias con alguna categoría distinta de 11 / tendencias totales; las tendencias sin categoría cuentan en el total y se reportan aparte.
+- **Entonces** el porcentaje es: tendencias con alguna categoría distinta de 11 / tendencias totales; las tendencias sin categoría cuentan en el total y se reportan aparte. Se mide sobre las IDs de Google, no sobre las 4 categorías del bot: una tendencia solo con la ID 5 cuenta como cubierta.
 
 ### C6: Mapa a las 4 categorías del bot
 
@@ -159,10 +159,12 @@ Regla de decisión (viernes 4 de diciembre). Se adopta la opción B si cumple to
 - la estructura es la misma los 3 días.
 
 Si no cumple, se recomienda la opción A con el porcentaje medido en C12.
+Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos de A, y la limitación se anota en Decisión.
 
 ## Decisiones de bajo cómputo y bajo costo
 
 - Opción B: 2 consultas a Google por día (servicio interno + RSS de Trends). Opción A: 5 (RSS de Trends + 4 secciones).
+- Opción A: las 4 secciones se piden con 4 llamadas explícitas, una tras otra, sin bucle.
 - Las consultas van una tras otra, con tiempo de espera máximo y sin reintentos si hay 429.
 - Sin dependencias nuevas: `urllib`, `json`, `sqlite3` y `xml.etree` de la biblioteca estándar.
 
@@ -191,9 +193,6 @@ Si no cumple, se recomienda la opción A con el porcentaje medido en C12.
 
 ## Preguntas abiertas
 
-- ¿Las tendencias de "Otros" se muestran, se esconden o solo se cuentan en el resumen? Se decide en la spec del bot.
-- Texto exacto del aviso cuando el bot usa la respuesta guardada. Propuesta: "⚠️ Hoy no pude traer las tendencias. Te muestro las del {fecha}." Se decide en la spec del bot.
-- ¿Cuáles son las URLs de las 4 secciones de Google Noticias Colombia y corresponden a las 4 categorías del bot? (H9)
-- Las 4 secciones son 4 peticiones fijas: ¿cómo se escriben sin violar "prohibido hacer peticiones dentro de bucles"?
-- Si la opción B se descarta el día 2 o 3, la opción A tendrá menos de 3 días de medición. ¿Basta para decidir?
-- ¿Se aprueba esta spec a más tardar el martes 1 de diciembre, para poder escribir el código de captura antes del día 1?
+- ¿Las tendencias de "Otros" se muestran, se esconden o solo se cuentan en el resumen? Pasa a la spec del bot cuando haya más claridad para definirla.
+- Texto exacto del aviso cuando el bot usa la respuesta guardada. Propuesta: "⚠️ Hoy no pude traer las tendencias. Te muestro las del {fecha}." Pasa a la spec del bot cuando haya más claridad para definirla.
+- ¿Cuáles son las URLs de las 4 secciones de Google Noticias Colombia y corresponden a las 4 categorías del bot? (H9) Se responde durante la PoC.
