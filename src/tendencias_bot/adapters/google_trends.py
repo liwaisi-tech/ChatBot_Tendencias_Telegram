@@ -4,6 +4,7 @@ Las constantes son hipótesis (H1 a H3 de la especificación 001). Se confirman
 a mano en el navegador antes de la primera captura real.
 """
 
+import http.client
 import json
 import time
 import urllib.error
@@ -24,9 +25,17 @@ SERVER_ERROR_START = 500
 class RateLimited(Exception):
     """Google respondió 429: no se reintenta ese día."""
 
+    def __init__(self, message, attempts):
+        super().__init__(message)
+        self.attempts = attempts
+
 
 class DownloadFailed(Exception):
-    """La descarga falló después de todos los intentos."""
+    """La descarga falló y no se va a reintentar más."""
+
+    def __init__(self, message, attempts):
+        super().__init__(message)
+        self.attempts = attempts
 
 
 def build_internal_request():
@@ -54,13 +63,16 @@ def _attempt(request, open_url, sleep, waits_left, attempt_number):
             return response.read(), attempt_number
     except urllib.error.HTTPError as error:
         if error.code == TOO_MANY_REQUESTS:
-            raise RateLimited(f"Google respondió 429 en {request.full_url}") from error
+            raise RateLimited(
+                f"Google respondió 429 en {request.full_url}", attempt_number
+            ) from error
         if error.code < SERVER_ERROR_START:
-            raise DownloadFailed(f"Google respondió {error.code}: no se reintenta") from error
+            raise DownloadFailed(f"Google respondió {error.code}", attempt_number) from error
         failure = error
-    except (urllib.error.URLError, TimeoutError) as error:
+    except (OSError, http.client.HTTPException) as error:
         failure = error
     if not waits_left:
-        raise DownloadFailed(f"Falló la descarga tras {attempt_number} intentos") from failure
+        message = f"Falló la descarga tras {attempt_number} intentos"
+        raise DownloadFailed(message, attempt_number) from failure
     sleep(waits_left[0])
     return _attempt(request, open_url, sleep, waits_left[1:], attempt_number + 1)
