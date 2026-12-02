@@ -224,3 +224,6 @@ __marimo__/
 
 # Gentle AI skill registry (local to each machine)
 .atl/
+
+# Datos locales del bot (base SQLite)
+data/
