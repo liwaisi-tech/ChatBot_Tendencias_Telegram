@@ -3,10 +3,13 @@ import logging
 import sqlite3
 import urllib.error
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
+from tendencias_bot import capture as capture_module
+from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS, CaptureStore
 from tendencias_bot.capture import run_capture
@@ -93,7 +96,8 @@ def test_second_run_the_same_day_makes_no_requests_and_logs_two_queries(store, c
 
     assert second.requested == []
     assert result == {SOURCE_INTERNAL: b"internal body", SOURCE_RSS: b"rss body"}
-    assert "2" in caplog.records[-1].getMessage()
+    expected = textos.DAY_SUMMARY.format(day="2026-12-02", queries=2, requests=2)
+    assert caplog.records[-1].getMessage() == expected
 
 
 def test_log_reports_queries_and_http_requests_separately(store, caplog):
@@ -104,9 +108,8 @@ def test_log_reports_queries_and_http_requests_separately(store, caplog):
 
     assert len(google.requested) == 4
     assert store.day_totals("2026-12-02") == (2, 4)
-    message = caplog.records[-1].getMessage()
-    assert "2" in message
-    assert "4" in message
+    expected = textos.DAY_SUMMARY.format(day="2026-12-02", queries=2, requests=4)
+    assert caplog.records[-1].getMessage() == expected
 
 
 def test_a_new_day_queries_again(store):
@@ -223,3 +226,22 @@ def test_the_day_summary_says_pedidos_a_google(store, caplog):
         capture(store, FakeGoogle([b"i"], [b"r"]), clock_at(2026, 12, 2))
 
     assert "pedidos a Google" in caplog.records[-1].getMessage()
+
+
+def test_database_and_fixtures_paths_are_anchored_at_the_repo_root():
+    root = Path(__file__).resolve().parents[1]
+
+    assert capture_module.DB_PATH == root / "data" / "tendencias.db"
+    assert capture_module.FIXTURES_DIR == root / "tests" / "fixtures"
+
+
+def test_the_fallback_log_shows_a_readable_date_and_time(store, caplog):
+    capture(store, FakeGoogle([b"old internal"], [b"old rss"]), clock_at(2026, 12, 2, hour=9))
+    failing = FakeGoogle([http_error(403)], [too_many_requests()])
+
+    with caplog.at_level(logging.INFO):
+        capture(store, failing, clock_at(2026, 12, 3))
+
+    messages = " ".join(record.getMessage() for record in caplog.records)
+    assert "2026-12-02 09:00" in messages
+    assert "T09:00:00-05:00" not in messages
