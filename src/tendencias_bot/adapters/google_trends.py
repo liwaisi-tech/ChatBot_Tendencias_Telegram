@@ -18,6 +18,7 @@ RSS_URL = "https://trends.google.com/trending/rss?geo=CO"
 TIMEOUT_SECONDS = 15
 RETRY_WAITS = (2, 4)
 TOO_MANY_REQUESTS = 429
+SERVER_ERROR_START = 500
 
 
 class RateLimited(Exception):
@@ -29,7 +30,8 @@ class DownloadFailed(Exception):
 
 
 def build_internal_request():
-    envelope = [[[RPC_ID, INTERNAL_QUERY, None, "generic"]]]
+    query_as_text = json.dumps(INTERNAL_QUERY, separators=(",", ":"))
+    envelope = [[[RPC_ID, query_as_text, None, "generic"]]]
     form = urllib.parse.urlencode({"f.req": json.dumps(envelope, separators=(",", ":"))})
     return urllib.request.Request(INTERNAL_URL, data=form.encode(), method="POST")
 
@@ -53,6 +55,8 @@ def _attempt(request, open_url, sleep, waits_left, attempt_number):
     except urllib.error.HTTPError as error:
         if error.code == TOO_MANY_REQUESTS:
             raise RateLimited(f"Google respondió 429 en {request.full_url}") from error
+        if error.code < SERVER_ERROR_START:
+            raise DownloadFailed(f"Google respondió {error.code}: no se reintenta") from error
         failure = error
     except (urllib.error.URLError, TimeoutError) as error:
         failure = error
