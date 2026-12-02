@@ -6,15 +6,15 @@ SOURCE_NAMES = {
 }
 
 ALREADY_QUERIED = "Hoy ya se consultó {source}: no se pide de nuevo, se usa lo guardado."
-DOWNLOADED = "Se descargó {source} ({requests} peticiones a Google)."
+DOWNLOADED = "Se descargó {source} ({requests} pedidos a Google)."
 RATE_LIMITED = (
-    "Google pidió esperar (demasiadas peticiones) al consultar {source}. "
+    "Google pidió esperar (hubo demasiados pedidos) al consultar {source}. "
     "No se vuelve a intentar hoy."
 )
 DOWNLOAD_FAILED = "No se pudo descargar {source} después de {requests} intentos."
 USING_SAVED = "Se usa la última respuesta guardada de {source}, capturada el {date}."
 NOTHING_SAVED = "No hay ninguna respuesta guardada de {source}."
-DAY_SUMMARY = "Resumen del {day}: {queries} consultas a Google y {requests} peticiones HTTP."
+DAY_SUMMARY = "Resumen del {day}: {queries} consultas, con {requests} pedidos a Google en total."
 EXPORTED = "Se copió la última captura a {path}."
 NOTHING_TO_EXPORT = "No hay nada para exportar de {source}: primero corre la captura."
 COMMAND_DESCRIPTION = (

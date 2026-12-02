@@ -40,19 +40,20 @@ def _capture_source(store, source, request, day, captured_at, open_url, sleep):
         return _saved_body(store, source)
     try:
         body, requests = google_trends.download(request, open_url=open_url, sleep=sleep)
-    except google_trends.RateLimited:
-        store.log_query(day, source, 1, "rate_limited")
-        logger.warning(textos.RATE_LIMITED.format(source=_name(source)))
-        return _saved_body(store, source)
-    except google_trends.DownloadFailed:
-        requests = 1 + len(google_trends.RETRY_WAITS)
-        store.log_query(day, source, requests, "failed")
-        logger.warning(textos.DOWNLOAD_FAILED.format(source=_name(source), requests=requests))
-        return _saved_body(store, source)
-    store.save(source, day, captured_at, body)
-    store.log_query(day, source, requests, "ok")
+    except google_trends.RateLimited as error:
+        return _failed(store, source, day, "rate_limited", error.attempts, textos.RATE_LIMITED)
+    except Exception as error:  # un fallo inesperado no debe tumbar la captura
+        requests = getattr(error, "attempts", 1)
+        return _failed(store, source, day, "failed", requests, textos.DOWNLOAD_FAILED)
+    store.record_capture(source, day, captured_at, body, requests)
     logger.info(textos.DOWNLOADED.format(source=_name(source), requests=requests))
     return body
+
+
+def _failed(store, source, day, outcome, requests, message):
+    store.log_query(day, source, requests, outcome)
+    logger.warning(message.format(source=_name(source), requests=requests))
+    return _saved_body(store, source)
 
 
 def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
@@ -91,10 +92,13 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     DB_PATH.parent.mkdir(exist_ok=True)
     store = CaptureStore(DB_PATH)
-    if arguments.exportar:
-        export_fixtures(store)
-    else:
-        run_capture(store)
+    try:
+        if arguments.exportar:
+            export_fixtures(store)
+        else:
+            run_capture(store)
+    finally:
+        store.close()
 
 
 if __name__ == "__main__":
