@@ -1,19 +1,15 @@
 """Lectura de Google Trends: arma las peticiones y las descarga.
 
-Las constantes son hipótesis (H1 a H3 de la especificación 001). Se confirman
-a mano en el navegador antes de la primera captura real.
+La dirección de la página se confirmó el 2026-12-02 (H2 de la especificación 001):
+las tendencias vienen dentro de la página, en el bloque `ds:0`.
 """
 
 import http.client
-import json
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
-RPC_ID = "i0OFE"  # H2
-INTERNAL_URL = f"https://trends.google.com/_/TrendsUi/data/batchexecute?rpcids={RPC_ID}"  # H1
-INTERNAL_QUERY = [None, None, "CO", 0, None, 24, 1]  # H3
+INTERNAL_URL = "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
 RSS_URL = "https://trends.google.com/trending/rss?geo=CO"
 
 TIMEOUT_SECONDS = 15
@@ -39,10 +35,7 @@ class DownloadFailed(Exception):
 
 
 def build_internal_request():
-    query_as_text = json.dumps(INTERNAL_QUERY, separators=(",", ":"))
-    envelope = [[[RPC_ID, query_as_text, None, "generic"]]]
-    form = urllib.parse.urlencode({"f.req": json.dumps(envelope, separators=(",", ":"))})
-    return urllib.request.Request(INTERNAL_URL, data=form.encode(), method="POST")
+    return urllib.request.Request(INTERNAL_URL, method="GET")
 
 
 def build_rss_request():

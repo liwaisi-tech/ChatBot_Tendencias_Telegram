@@ -1,7 +1,5 @@
 import http.client
-import json
 import urllib.error
-from urllib.parse import parse_qs
 
 import pytest
 
@@ -139,20 +137,12 @@ def test_download_passes_a_fifteen_second_timeout():
     assert network.timeouts == [15]
 
 
-def test_internal_request_is_a_post_with_rpc_id_and_the_h3_query():
+def test_internal_request_is_a_get_of_the_trending_page_for_colombia_last_24_hours():
     request = build_internal_request()
 
-    assert request.get_method() == "POST"
-    assert request.full_url == google_trends.INTERNAL_URL
-    assert "rpcids=i0OFE" in request.full_url
-    form = parse_qs(request.data.decode())
-    assert "f.req" in form
-    envelope = json.loads(form["f.req"][0])
-    rpc_id, query_as_text = envelope[0][0][0], envelope[0][0][1]
-    assert rpc_id == "i0OFE"
-    assert isinstance(query_as_text, str)
-    assert json.loads(query_as_text) == [None, None, "CO", 0, None, 24, 1]
-    assert query_as_text == '[null,null,"CO",0,null,24,1]'
+    assert request.get_method() == "GET"
+    assert request.full_url == "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
+    assert request.data is None
 
 
 def test_rss_request_uses_the_rss_url_with_get():
