@@ -245,3 +245,30 @@ def test_the_fallback_log_shows_a_readable_date_and_time(store, caplog):
     messages = " ".join(record.getMessage() for record in caplog.records)
     assert "2026-12-02 09:00" in messages
     assert "T09:00:00-05:00" not in messages
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "trends_internal_2026-12-02.html"
+
+
+def test_the_log_reports_the_coverage_of_the_real_page(store, caplog):
+    google = FakeGoogle([FIXTURE.read_bytes()], [b"r"])
+
+    with caplog.at_level(logging.INFO):
+        capture(store, google, clock_at(2026, 12, 2))
+
+    messages = [record.getMessage() for record in caplog.records]
+    coverage = [message for message in messages if message.startswith("Cobertura")]
+    assert len(coverage) == 1
+    assert "121 de 126" in coverage[0]
+    assert "Sin categoría: 0" in coverage[0]
+
+
+def test_a_page_without_the_data_block_logs_a_warning_and_does_not_crash(store, caplog):
+    google = FakeGoogle([b"<html>sin datos</html>"], [b"r"])
+
+    with caplog.at_level(logging.INFO):
+        result = capture(store, google, clock_at(2026, 12, 2))
+
+    assert result[SOURCE_INTERNAL] == b"<html>sin datos</html>"
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert any("ds:0" in message for message in warnings)
