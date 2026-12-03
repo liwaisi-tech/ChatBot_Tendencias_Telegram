@@ -13,7 +13,9 @@ from tendencias_bot.adapters.google_trends import StructureChanged, parse_trendi
 from tendencias_bot.domain.trend import Trend
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trends_internal_2026-12-02.html"
-BLOCK = re.compile(r"(AF_initDataCallback\(\{key: 'ds:0', hash: '\d+', data:)(.*?)(, sideChannel: \{\}\}\);)", re.S)
+BLOCK = re.compile(
+    r"(AF_initDataCallback\(\{key: 'ds:0', hash: '\d+', data:)(.*?)(, sideChannel: \{\}\}\);)", re.S
+)
 
 
 def load_html():
