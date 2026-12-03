@@ -10,8 +10,9 @@ import re
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 
-from tendencias_bot.domain.trend import Trend
+from tendencias_bot.domain.trend import Headline, Trend
 
 INTERNAL_URL = "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
 RSS_URL = "https://trends.google.com/trending/rss?geo=CO"
@@ -27,6 +28,7 @@ DATA_BLOCK = re.compile(
 TERM_POSITION = 0
 VOLUME_POSITION = 6
 CATEGORIES_POSITION = 10
+RSS_NAMESPACE = {"ht": "https://trends.google.com/trending/rss"}
 
 
 class RateLimited(Exception):
@@ -127,3 +129,47 @@ def _parse_categories(row, number):
 
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def parse_trends_rss(xml):
+    """Lee el RSS de tendencias. No trae categoría: `category_ids` queda en None."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError as error:
+        raise StructureChanged("El RSS de Google Trends no es un XML válido") from error
+    channel = root.find("channel")
+    if channel is None:
+        raise StructureChanged("El RSS de Google Trends no trae el elemento `channel`")
+    return [_parse_rss_item(item, number) for number, item in enumerate(channel.findall("item"))]
+
+
+def _parse_rss_item(item, number):
+    term = (item.findtext("title") or "").strip()
+    if not term:
+        raise StructureChanged(f"El elemento {number} del RSS no trae el título")
+    volume = _parse_traffic(item.findtext("ht:approx_traffic", namespaces=RSS_NAMESPACE))
+    headlines = tuple(
+        _parse_news_item(news, term) for news in item.findall("ht:news_item", RSS_NAMESPACE)
+    )
+    return Trend(term, volume, None, headlines)
+
+
+def _parse_traffic(text):
+    try:
+        return int((text or "").replace("+", "").replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def _parse_news_item(news, term):
+    title = _required_news_field(news, "news_item_title", term)
+    url = _required_news_field(news, "news_item_url", term)
+    source = (news.findtext("ht:news_item_source", namespaces=RSS_NAMESPACE) or "").strip()
+    return Headline(title, source or None, url)
+
+
+def _required_news_field(news, tag, term):
+    value = (news.findtext(f"ht:{tag}", namespaces=RSS_NAMESPACE) or "").strip()
+    if not value:
+        raise StructureChanged(f"Un titular de «{term}» en el RSS no trae `{tag}`")
+    return value
