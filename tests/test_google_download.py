@@ -155,6 +155,14 @@ def test_internal_request_is_a_post_with_rpc_id_and_the_h3_query():
     assert query_as_text == '[null,null,"CO",0,null,24,1]'
 
 
+def test_internal_request_is_a_get_of_the_trending_page_for_colombia_last_24_hours():
+    request = build_internal_request()
+
+    assert request.get_method() == "GET"
+    assert request.full_url == "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
+    assert request.data is None
+
+
 def test_rss_request_uses_the_rss_url_with_get():
     request = build_rss_request()
 
