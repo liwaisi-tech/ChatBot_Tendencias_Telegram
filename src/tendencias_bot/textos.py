@@ -15,6 +15,11 @@ DOWNLOAD_FAILED = "No se pudo descargar {source} Intentos: {requests}."
 USING_SAVED = "Se usa la última respuesta guardada de {source}, capturada el {date}."
 NOTHING_SAVED = "No hay ninguna respuesta guardada de {source}."
 DAY_SUMMARY = "Resumen del {day}. Consultas: {queries}. Total de pedidos a Google: {requests}."
+COVERAGE = (
+    "Cobertura del {day}: {covered} de {total} tendencias traen una categoría "
+    "distinta de «Otro» ({percent} %). Sin categoría: {uncategorized}."
+)
+STRUCTURE_CHANGED = "No se pudo medir la cobertura de categorías: {error}."
 EXPORTED = "Se copió la última captura a {path}."
 NOTHING_TO_EXPORT = "No hay nada para exportar de {source}: primero corre la captura."
 COMMAND_DESCRIPTION = (

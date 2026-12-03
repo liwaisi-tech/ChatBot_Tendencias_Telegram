@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS, CaptureStore
+from tendencias_bot.domain.categories import measure_coverage
 
 BOGOTA = ZoneInfo("America/Bogota")
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +59,25 @@ def _failed(store, source, day, outcome, requests, message):
     return _saved_body(store, source)
 
 
+def _log_coverage(body, day):
+    """Mide la cobertura con lo ya descargado, sin pedir nada más a Google."""
+    try:
+        coverage = measure_coverage(google_trends.parse_trending_page(body))
+    except google_trends.StructureChanged as error:
+        logger.warning(textos.STRUCTURE_CHANGED.format(error=error))
+        return
+    percent = f"{coverage.percent:.1f}".replace(".", ",")
+    logger.info(
+        textos.COVERAGE.format(
+            day=day,
+            covered=coverage.covered,
+            total=coverage.total,
+            percent=percent,
+            uncategorized=coverage.uncategorized,
+        )
+    )
+
+
 def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
     """Captura el servicio interno y luego el RSS. Devuelve el cuerpo de cada fuente."""
     moment = (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA)
@@ -71,6 +91,8 @@ def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=No
         store, SOURCE_RSS, google_trends.build_rss_request(),
         day, captured_at, open_url, sleep,
     )  # fmt: skip
+    if internal is not None:
+        _log_coverage(internal, day)
     queries, requests = store.day_totals(day)
     logger.info(textos.DAY_SUMMARY.format(day=day, queries=queries, requests=requests))
     return {SOURCE_INTERNAL: internal, SOURCE_RSS: rss}
