@@ -13,7 +13,7 @@ Corre gratis en el computador de una persona (localhost, sin Docker).
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
 **Fase actual: prueba de concepto (PoC) de la fuente de datos.**
-- Opción B (primera a probar): servicio interno de "Tendencias actuales" de Google Trends (batchexecute, RPC `i0OFE`). Trae la categoría de Google, pero no está documentado.
+- Opción B (primera a probar): página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`. Trae la categoría de Google, pero no está documentada. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
 - Opción A (respaldo): secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias.
 - RSS de Google Trends: trae las tendencias sin categoría.
 - Criterios: gratis, sin clave por persona, estable el día de la sesión, al menos dos tercios de las tendencias con categoría distinta de "Otro", una consulta por fuente y por día (ver sección 4).
@@ -73,8 +73,8 @@ Costo:
 
 Consultas a Google:
 - Una consulta por fuente y por día, compartida por todas las personas.
-- Hoy son 2 consultas por día: el servicio interno de Google Trends y el RSS de Google Trends.
-- Si la opción B se descarta, se deja de consultar el servicio interno y entra la opción A: RSS de Google Trends más 4 secciones de Google Noticias, 5 consultas por día.
+- Hoy son 2 consultas por día: la página de tendencias de Google Trends y el RSS de Google Trends.
+- Si la opción B se descarta, se deja de consultar la página de tendencias y entra la opción A: RSS de Google Trends más 4 secciones de Google Noticias, 5 consultas por día.
 - Las consultas van una tras otra, nunca en paralelo.
 - La primera pregunta del día dispara la descarga, solo si nadie consultó antes ese día. Si nadie pregunta, no se consulta nada.
 - Cada respuesta se guarda en SQLite, una tabla por fuente, y sirve de caché por 24 horas.
