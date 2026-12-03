@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aprobada (2026-12-01)
+Aprobada (2026-12-01). Hipótesis H1–H8 y C1 corregidas con la evidencia del día 1 y aprobadas por la responsable (2026-12-02).
 
 ## Problema
 
@@ -29,14 +29,14 @@ Vienen de una investigación hecha con una IA y nadie las ha probado. Al probarl
 
 | # | Hipótesis | Estado |
 |---|---|---|
-| H1 | El servicio es el que usa https://trends.google.com/trending?geo=CO&hl=es-419, llamado batchexecute, con el RPC `i0OFE`. | Sin comprobar |
-| H2 | La dirección real no es `https://google.com` (error del script de la investigación); se confirma en las peticiones de red de la página, abierta a mano en el navegador. | Sin comprobar |
-| H3 | La consulta es `[None, None, "CO", 0, None, 24, 1]`: `0` = todas las categorías, `24` = horas. | Sin comprobar |
-| H4 | La respuesta empieza con `)]}'` y trae listas por posición, sin nombres de campo. | Sin comprobar |
-| H5 | El término está en `item[0]`. | Sin comprobar |
-| H6 | La lista de IDs de categoría está en `item[10]`. | Sin comprobar |
-| H7 | Tabla de IDs: 1 Automóviles y vehículos, 2 Belleza y moda, 3 Negocios y finanzas, 4 Entretenimiento, 5 Comidas y bebidas, 6 Juegos, 7 Salud, 8 Pasatiempos y ocio, 9 Trabajos y educación, 10 Ley y Gobierno, 11 Otro, 13 Mascotas y animales, 14 Política, 15 Ciencia, 16 Compras, 17 Deportes, 18 Tecnología, 19 Viajes y transporte, 20 Clima. Solo 4, 17 y 18 coinciden en tres fuentes. El 12 no aparece. | Sin comprobar |
-| H8 | La respuesta trae volumen de búsquedas y titulares (deseable, no obligatorio). | Sin comprobar |
+| H1 | El servicio es el que usa https://trends.google.com/trending?geo=CO&hl=es-419, llamado batchexecute, con el RPC `i0OFE`. | **Descartada** (2026-12-02): la página no llama a `i0OFE`; una petición directa responde sin datos y con estado `[7]` (permiso negado), igual que en [trendspy #21](https://github.com/sdil87/trendspy/issues/21) desde noviembre de 2026. |
+| H2 | La dirección real no es `https://google.com` (error del script de la investigación); se confirma en las peticiones de red de la página, abierta a mano en el navegador. | **Confirmada con cambio** (2026-12-02): la dirección real es la página misma, `GET https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`. Evidencia: archivo HAR del navegador y una petición sin cookies que respondió 200. |
+| H3 | La consulta es `[None, None, "CO", 0, None, 24, 1]`: `0` = todas las categorías, `24` = horas. | **Descartada** (2026-12-02): no hay consulta aparte; país y horas van en la dirección (`geo=CO`, `hours=24`; `hours` acepta 4, 24, 48 o 168). |
+| H4 | La respuesta empieza con `)]}'` y trae listas por posición, sin nombres de campo. | **Descartada en parte** (2026-12-02): la respuesta es HTML; las tendencias vienen en el bloque `AF_initDataCallback({key: 'ds:0', ... data:[null, [filas]]})`, filas de 13 posiciones sin nombres de campo. |
+| H5 | El término está en `item[0]`. | **Confirmada** (2026-12-02), en las 126 filas. |
+| H6 | La lista de IDs de categoría está en `item[10]`. | **Confirmada** (2026-12-02): ninguna fila vino sin categorías. |
+| H7 | Tabla de IDs: 1 Automóviles y vehículos, 2 Belleza y moda, 3 Negocios y finanzas, 4 Entretenimiento, 5 Comidas y bebidas, 6 Juegos, 7 Salud, 8 Pasatiempos y ocio, 9 Trabajos y educación, 10 Ley y Gobierno, 11 Otro, 13 Mascotas y animales, 14 Política, 15 Ciencia, 16 Compras, 17 Deportes, 18 Tecnología, 19 Viajes y transporte, 20 Clima. Solo 4, 17 y 18 coinciden en tres fuentes. El 12 no aparece. | Sin comprobar (el día 1 aparecieron las IDs 1, 3, 4, 6–11, 14–17, 19 y 20) |
+| H8 | La respuesta trae volumen de búsquedas y titulares (deseable, no obligatorio). | **Confirmada en parte** (2026-12-02): volumen en `item[6]`; los titulares vienen solo como IDs (`item[11]`), sin texto. |
 | H9 | Cada sección de Google Noticias Colombia tiene su propio RSS. | Sin comprobar |
 
 ## Mapa de categorías
@@ -61,7 +61,7 @@ El segundo nunca se convierte en "Otros": se cuenta aparte en el log.
 
 - **Dado** la página de Tendencias actuales abierta a mano en Colombia
 - **Cuando** se revisan sus peticiones de red
-- **Entonces** la spec registra la URL, el RPC y la consulta reales (H1, H2, H3), y una captura hecha con esos datos responde 200 sin clave, sesión ni cookies.
+- **Entonces** la spec registra la dirección real (H1, H2, H3), y una captura hecha con esa dirección responde 200 sin clave, sesión ni cookies y trae el bloque `ds:0`.
 
 ### C2: Posición del término y de las categorías
 
@@ -163,7 +163,8 @@ Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos
 
 ## Decisiones de bajo cómputo y bajo costo
 
-- Opción B: 2 consultas a Google por día (servicio interno + RSS de Trends). Opción A: 5 (RSS de Trends + 4 secciones).
+- Opción B: 2 consultas a Google por día (página de tendencias + RSS de Trends). Opción A: 5 (RSS de Trends + 4 secciones).
+- La página de tendencias pesa cerca de 1,5 MB por consulta; se guarda completa en SQLite como respuesta cruda.
 - Opción A: las 4 secciones se piden con 4 llamadas explícitas, una tras otra, sin bucle.
 - Las consultas van una tras otra, con tiempo de espera máximo y sin reintentos si hay 429.
 - Sin dependencias nuevas: `urllib`, `json`, `sqlite3` y `xml.etree` de la biblioteca estándar.
@@ -172,11 +173,13 @@ Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos
 
 | Día | Fecha | Fuente | Tendencias | % distinta de "Otro" | Sin categoría | Estructura igual al día 1 |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | — |
+| 1 | 2026-12-02 | Página de tendencias (`ds:0`) | 126 | 96,0 % (121) | 0 | — |
+| 1 | 2026-12-02 | RSS de Trends | 10 | no trae categoría | — | — |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
-- Comparación RSS vs servicio interno:
+- Día 1: se hicieron 3 consultas a Google, no 2: la página, el RSS y una prueba a `i0OFE` para descartar H1. La página se pidió una vez, a mano, y quedó guardada como captura del servicio interno.
+- Comparación RSS vs servicio interno: día 1, 8 de los 10 términos del RSS están en la página; solo en el RSS: "medellín hoy" y "brasileirão serie a". Las dos fuentes traen volumen; solo la página trae categoría.
 - Términos de uso:
 - Decisión:
 
