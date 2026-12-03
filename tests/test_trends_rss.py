@@ -63,15 +63,8 @@ def test_news_item_without_url_fails_mentioning_the_tag():
         parse_trends_rss(xml)
 
 
-def test_missing_or_unreadable_volume_is_none():
-    xml = load_xml().replace("<ht:approx_traffic>100+</ht:approx_traffic>", "", 1)
-    xml = xml.replace(
-        "<ht:approx_traffic>200+</ht:approx_traffic>",
-        "<ht:approx_traffic>mucho</ht:approx_traffic>",
-        1,
-    )
+@pytest.mark.parametrize("replacement", ["", "<ht:approx_traffic>mucho</ht:approx_traffic>"])
+def test_missing_or_unreadable_volume_is_none(replacement):
+    xml = load_xml().replace("<ht:approx_traffic>100+</ht:approx_traffic>", replacement, 1)
 
-    volumes = [trend.volume for trend in parse_trends_rss(xml)]
-
-    assert volumes[0] is None
-    assert None in volumes[1:] or volumes[1] is None
+    assert parse_trends_rss(xml)[0].volume is None
