@@ -79,7 +79,7 @@ def _log_coverage(body, day):
 
 
 def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
-    """Captura el servicio interno y luego el RSS. Devuelve el cuerpo de cada fuente."""
+    """Captura la página de tendencias y luego el RSS. Devuelve el cuerpo de cada fuente."""
     moment = (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA)
     day = moment.date().isoformat()
     captured_at = moment.isoformat()
