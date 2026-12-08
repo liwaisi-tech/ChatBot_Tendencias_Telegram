@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "update_id": 100000001,
+      "message": {
+        "message_id": 11,
+        "from": {"id": 555000111, "is_bot": false, "first_name": "Ana", "language_code": "es"},
+        "chat": {"id": 555000111, "first_name": "Ana", "type": "private"},
+        "date": 1796644800,
+        "text": "Tendencias de hoy"
+      }
+    }
+  ]
+}
