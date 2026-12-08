@@ -54,41 +54,38 @@ def build_send_message_request(token, chat_id, text, keyboard=False):
 
 def call(request, open_url=urllib.request.urlopen, sleep=time.sleep):
     for wait in (*WAITS, None):
-        try:
-            return _parse_answer(_read(request, open_url))
-        except _Retryable:
-            if wait is None:
-                raise TelegramError(textos.TELEGRAM_ERROR) from None
-            sleep(wait)
-
-
-class _Retryable(Exception):
-    pass
+        body, code = _read(request, open_url)
+        if body is not None:
+            return _parse_answer(body)
+        _raise_for_status(code)
+        if wait is None:
+            raise TelegramError(textos.TELEGRAM_ERROR)
+        sleep(wait)
 
 
 def _read(request, open_url):
+    """Devuelve (cuerpo, None) o (None, código HTTP; 0 si fue un fallo de red)."""
     try:
         with open_url(request, timeout=TIMEOUT_SECONDS) as response:
-            return response.read()
+            return response.read(), None
     except urllib.error.HTTPError as error:
-        _raise_for_status(error.code)
+        return None, error.code
     except (urllib.error.URLError, OSError):
-        pass
-    raise _Retryable from None
+        return None, 0
 
 
 def _raise_for_status(code):
     if code in REJECTED_CODES:
-        raise TokenRejected(textos.TOKEN_REJECTED) from None
-    if code < 500:
-        raise TelegramError(textos.TELEGRAM_ERROR) from None
+        raise TokenRejected(textos.TOKEN_REJECTED)
+    if 0 < code < 500:
+        raise TelegramError(textos.TELEGRAM_ERROR)
 
 
 def _parse_answer(body):
     try:
         data = json.loads(body)
     except ValueError:
-        raise TelegramError(textos.TELEGRAM_ERROR) from None
+        data = None
     if not isinstance(data, dict) or data.get("ok") is not True:
         raise TelegramError(textos.TELEGRAM_ERROR)
     return data
