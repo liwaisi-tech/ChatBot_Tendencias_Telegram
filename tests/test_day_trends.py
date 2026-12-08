@@ -1,4 +1,6 @@
+import json
 import logging
+import re
 import urllib.error
 from datetime import date, datetime
 from pathlib import Path
@@ -10,10 +12,14 @@ from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import CaptureStore
 from tendencias_bot.day_trends import get_day_trends
+from tendencias_bot.domain.summary import build_summary
 
 BOGOTA = ZoneInfo("America/Bogota")
 FIXTURES = Path(__file__).parent / "fixtures"
 PAGE = (FIXTURES / "trends_internal_2026-12-02.html").read_bytes()
+BLOCK = re.compile(
+    r"(AF_initDataCallback\(\{key: 'ds:0', hash: '\d+', data:)(.*?)(, sideChannel: \{\}\}\);)", re.S
+)
 RSS = (FIXTURES / "trends_rss_2026-12-02.xml").read_bytes()
 
 
@@ -126,3 +132,29 @@ def test_it_logs_how_many_trends_have_no_category(store, caplog):
 
     messages = [record.getMessage() for record in caplog.records]
     assert textos.UNCATEGORIZED.format(count=0) in messages
+
+
+def page_without_categories(rows):
+    """The real page with the category field of the given rows emptied."""
+    html = PAGE.decode("utf-8")
+    match = BLOCK.search(html)
+    data = json.loads(match.group(2))
+    for row in rows:
+        data[1][row][10] = None
+    replacement = match.group(1) + json.dumps(data) + match.group(3)
+    return (html[: match.start()] + replacement + html[match.end() :]).encode("utf-8")
+
+
+def test_the_uncategorized_count_matches_the_rows_that_lost_their_category(store, caplog):
+    body = page_without_categories([0, 1, 2])
+
+    with caplog.at_level(logging.INFO):
+        result = load(store, FakeGoogle([body], [RSS]), clock_at(2))
+
+    messages = [record.getMessage() for record in caplog.records]
+    assert textos.UNCATEGORIZED.format(count=3) in messages
+    missing = [trend for trend in result.trends if trend.category_ids is None]
+    assert len(missing) == 3
+    summary = build_summary(result.trends)
+    assert summary.uncategorized == 3
+    assert not {trend.term for trend in missing} & {trend.term for trend in summary.others}
