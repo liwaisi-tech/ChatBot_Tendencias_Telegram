@@ -20,6 +20,10 @@ COVERAGE = (
     "distinta de «Otro» ({percent} %). Sin categoría: {uncategorized}."
 )
 STRUCTURE_CHANGED_NO_DATA = "Google cambió su página y no se pueden leer las tendencias: {error}."
+STRUCTURE_FALLBACK = (
+    "La estructura de la página cambió: se usa la última captura que sí se pudo leer, "
+    "la del {date}."
+)
 UNCATEGORIZED = "Tendencias sin categoría: {count}."
 STRUCTURE_CHANGED = "No se pudo medir la cobertura de categorías: {error}."
 EXPORTED = "Se copió la última captura a {path}."

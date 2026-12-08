@@ -77,19 +77,32 @@ def fetch_sources(store, open_url, sleep, now):
     return day, {SOURCE_INTERNAL: internal, SOURCE_RSS: rss}
 
 
+def _bogota_date(captured_at):
+    return datetime.fromisoformat(captured_at).astimezone(BOGOTA).date()
+
+
+def _last_valid_page(store):
+    """La captura de la página más reciente que se puede leer, o None."""
+    failed = False
+    for body, captured_at in store.captures(SOURCE_INTERNAL):
+        try:
+            trends = google_trends.parse_trending_page(body)
+        except google_trends.StructureChanged as error:
+            logger.warning(textos.STRUCTURE_CHANGED_NO_DATA.format(error=error))
+            failed = True
+            continue
+        data_date = _bogota_date(captured_at)
+        if failed:
+            logger.warning(textos.STRUCTURE_FALLBACK.format(date=data_date.isoformat()))
+        return DayTrends(tuple(trends), data_date)
+    return None
+
+
 def get_day_trends(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
     """Tendencias de la página y fecha de su captura, o None si no hay datos utilizables."""
-    _, bodies = fetch_sources(store, open_url, sleep, now)
-    body = bodies[SOURCE_INTERNAL]
-    if body is None:
-        return None
-    try:
-        trends = google_trends.parse_trending_page(body)
-    except google_trends.StructureChanged as error:
-        logger.warning(textos.STRUCTURE_CHANGED_NO_DATA.format(error=error))
-        return None
-    uncategorized = sum(1 for trend in trends if trend.category_ids is None)
-    logger.info(textos.UNCATEGORIZED.format(count=uncategorized))
-    captured_at = store.latest(SOURCE_INTERNAL)[1]
-    data_date = datetime.fromisoformat(captured_at).astimezone(BOGOTA).date()
-    return DayTrends(tuple(trends), data_date)
+    fetch_sources(store, open_url, sleep, now)
+    result = _last_valid_page(store)
+    if result is not None:
+        uncategorized = sum(1 for trend in result.trends if trend.category_ids is None)
+        logger.info(textos.UNCATEGORIZED.format(count=uncategorized))
+    return result
