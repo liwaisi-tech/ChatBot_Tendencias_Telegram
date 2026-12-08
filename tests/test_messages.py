@@ -181,3 +181,10 @@ def test_see_others_is_recognized(text):
 @pytest.mark.parametrize("text", ["", "ver", "otras", "ver otras cosas", "hola", "/start"])
 def test_other_texts_are_not_see_others(text):
     assert not is_see_others(text)
+
+
+def test_summary_without_others_hides_the_others_line():
+    message = summary_message(build_summary([trend("n", 1, 14)]), TODAY, TODAY)
+
+    assert "Otros" not in message
+    assert "ver otras" not in message

@@ -61,6 +61,16 @@ class CaptureStore:
         ).fetchone()
         return None if row is None else (row[0], row[1])
 
+    def captures(self, source):
+        """Entrega (cuerpo, fecha y hora de captura) de la más reciente a la más antigua.
+
+        Las lee de una en una para no cargar en memoria todas las capturas.
+        """
+        cursor = self._connection.execute(
+            f"SELECT body, captured_at FROM {_table(source)} ORDER BY rowid DESC"
+        )
+        yield from cursor
+
     def log_query(self, day, source, http_requests, outcome):
         with self._connection:
             self._insert_query(day, source, http_requests, outcome)

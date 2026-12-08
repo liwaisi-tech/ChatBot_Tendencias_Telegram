@@ -73,7 +73,7 @@ Los textos exactos viven en `src/tendencias_bot/textos.py` (sección 8 de `AGENT
 
 - **Dado** tendencias que caen en Otros y tendencias sin categoría
 - **Cuando** se arma el resumen
-- **Entonces** al final aparece una línea con el total de Otros y la instrucción "Escribe «ver otras» para verlas"; las tendencias sin categoría no se cuentan en Otros ni en ninguna categoría y su número queda en el log (C8 de la spec 001).
+- **Entonces** al final aparece una línea con el total de Otros y la instrucción "Escribe «ver otras» para verlas"; las tendencias sin categoría no se cuentan en Otros ni en ninguna categoría y su número queda en el log (C8 de la spec 001). Si no hay ninguna tendencia en Otros, esa línea no aparece.
 
 ### C5: Ver otras
 
@@ -107,9 +107,15 @@ Los textos exactos viven en `src/tendencias_bot/textos.py` (sección 8 de `AGENT
 
 ### C10: Sin datos
 
-- **Dado** que la consulta falló y no hay ninguna captura guardada
+- **Dado** que la consulta falló y no hay ninguna captura guardada que se pueda leer
 - **Cuando** la persona pide el resumen o "ver otras"
 - **Entonces** recibe un mensaje claro de que hoy no hay tendencias, sin detalles técnicos.
+
+### C10b: Estructura cambiada
+
+- **Dado** que la página de tendencias capturada hoy cambió de estructura y no se puede leer
+- **Cuando** la persona pide el resumen
+- **Entonces** el bot usa la captura más reciente que sí se puede leer, muestra el aviso ⚠️ con la fecha de esa captura y deja en el log que la estructura cambió y de qué fecha es la captura usada; no hace peticiones extra a Google. Solo si ninguna captura guardada se puede leer, aplica C10.
 
 ### C11: Una consulta por fuente y por día
 
