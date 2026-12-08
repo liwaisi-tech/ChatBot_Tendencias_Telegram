@@ -1,7 +1,7 @@
 """Textos que ve la persona (consola y registro). Español de Colombia."""
 
 SOURCE_NAMES = {
-    "trends_internal": "servicio interno de Tendencias actuales",
+    "trends_internal": "página de tendencias",
     "trends_rss": "RSS de Tendencias",
 }
 

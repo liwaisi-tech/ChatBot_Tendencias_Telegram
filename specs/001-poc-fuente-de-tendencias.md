@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aprobada (2026-12-01). Hipótesis H1–H8 y C1 corregidas con la evidencia del día 1 y aprobadas por la responsable (2026-12-02).
+Implementada (2026-12-07). Aprobada el 2026-12-01; hipótesis H1–H8 y C1 corregidas con la evidencia del día 1 y aprobadas por la responsable (2026-12-02). Decisión tomada con 2 días medidos, por excepción aprobada por la responsable (2026-12-07).
 
 ## Problema
 
@@ -35,9 +35,9 @@ Vienen de una investigación hecha con una IA y nadie las ha probado. Al probarl
 | H4 | La respuesta empieza con `)]}'` y trae listas por posición, sin nombres de campo. | **Descartada en parte** (2026-12-02): la respuesta es HTML; las tendencias vienen en el bloque `AF_initDataCallback({key: 'ds:0', ... data:[null, [filas]]})`, filas de 13 posiciones sin nombres de campo. |
 | H5 | El término está en `item[0]`. | **Confirmada** (2026-12-02), en las 126 filas. |
 | H6 | La lista de IDs de categoría está en `item[10]`. | **Confirmada** (2026-12-02): ninguna fila vino sin categorías. |
-| H7 | Tabla de IDs: 1 Automóviles y vehículos, 2 Belleza y moda, 3 Negocios y finanzas, 4 Entretenimiento, 5 Comidas y bebidas, 6 Juegos, 7 Salud, 8 Pasatiempos y ocio, 9 Trabajos y educación, 10 Ley y Gobierno, 11 Otro, 13 Mascotas y animales, 14 Política, 15 Ciencia, 16 Compras, 17 Deportes, 18 Tecnología, 19 Viajes y transporte, 20 Clima. Solo 4, 17 y 18 coinciden en tres fuentes. El 12 no aparece. | Sin comprobar (el día 1 aparecieron las IDs 1, 3, 4, 6–11, 14–17, 19 y 20) |
+| H7 | Tabla de IDs: 1 Automóviles y vehículos, 2 Belleza y moda, 3 Negocios y finanzas, 4 Entretenimiento, 5 Comidas y bebidas, 6 Juegos, 7 Salud, 8 Pasatiempos y ocio, 9 Trabajos y educación, 10 Ley y Gobierno, 11 Otro, 13 Mascotas y animales, 14 Política, 15 Ciencia, 16 Compras, 17 Deportes, 18 Tecnología, 19 Viajes y transporte, 20 Clima. Solo 4, 17 y 18 coinciden en tres fuentes. El 12 no aparece. | **Confirmada en parte** (2026-12-07): entre los días 1 y 2 aparecieron las IDs 1, 3–11, 14–20; las 4, 17 y 18 traen tendencias que el mapa clasifica. No apareció la 2, la 12 ni la 13. |
 | H8 | La respuesta trae volumen de búsquedas y titulares (deseable, no obligatorio). | **Confirmada en parte** (2026-12-02): volumen en `item[6]`; los titulares vienen solo como IDs (`item[11]`), sin texto. |
-| H9 | Cada sección de Google Noticias Colombia tiene su propio RSS. | Sin comprobar |
+| H9 | Cada sección de Google Noticias Colombia tiene su propio RSS. | **No aplica** (2026-12-07): la opción B no se descartó, así que la opción A no se probó. |
 
 ## Mapa de categorías
 
@@ -161,6 +161,9 @@ Regla de decisión (viernes 4 de diciembre). Se adopta la opción B si cumple to
 Si no cumple, se recomienda la opción A con el porcentaje medido en C12.
 Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos de A, y la limitación se anota en Decisión.
 
+Excepción aprobada por la responsable (2026-12-07): los días 3 y 4 de diciembre no se capturaron y no se pueden recuperar, porque la página solo trae las últimas 24 horas.
+Se decide con 2 días medidos (2 y 7 de diciembre), y la limitación queda anotada en Decisión.
+
 ## Decisiones de bajo cómputo y bajo costo
 
 - Opción B: 2 consultas a Google por día (página de tendencias + RSS de Trends). Opción A: 5 (RSS de Trends + 4 secciones).
@@ -175,13 +178,27 @@ Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-02 | Página de tendencias (`ds:0`) | 126 | 96,0 % (121) | 0 | — |
 | 1 | 2026-12-02 | RSS de Trends | 10 | no trae categoría | — | — |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 2 | 2026-12-07 | Página de tendencias (`ds:0`) | 111 | 94,6 % (105) | 0 | Sí |
+| 2 | 2026-12-07 | RSS de Trends | 10 | no trae categoría | — | Sí |
+| 3 | — | No se capturó | — | — | — | — |
 
 - Día 1: se hicieron 3 consultas a Google, no 2: la página, el RSS y una prueba a `i0OFE` para descartar H1. La página se pidió una vez, a mano, y quedó guardada como captura del servicio interno.
-- Comparación RSS vs servicio interno: día 1, 8 de los 10 términos del RSS están en la página; solo en el RSS: "medellín hoy" y "brasileirão serie a". Las dos fuentes traen volumen; solo la página trae categoría.
+- Día 2: 2 consultas a Google (la página y el RSS), un pedido cada una, sin 429 ni captcha. El adaptador leyó la página sin error de estructura: el término y las categorías siguen en las mismas posiciones.
+- Día 3: no se capturó (ver la excepción en Regla de decisión).
+- Comparación RSS vs servicio interno:
+  - Día 1: 8 de los 10 términos del RSS están en la página; solo en el RSS: "medellín hoy" y "brasileirão serie a".
+  - Día 2: los 10 términos del RSS están en la página; ninguno está solo en el RSS. La página trae 101 términos que el RSS no trae.
+  - Los dos días: las dos fuentes traen volumen; solo la página trae categoría; solo el RSS trae el texto de los titulares (30 por día, 3 por tendencia).
+- Reparto en las categorías del bot (página): día 1, Deportes 68, Otros 26, Noticias y política 19, Entretenimiento 12, Ciencia y tecnología 1; día 2, Deportes 46, Otros 27, Noticias y política 25, Entretenimiento 11, Ciencia y tecnología 2.
 - Términos de uso:
-- Decisión:
+  - Las dos fuentes están cubiertas por los [Términos del Servicio de Google](https://policies.google.com/terms?hl=es-419) (vigentes desde el 30 de julio de 2026). Prohíben "usar métodos automatizados para acceder a contenido de cualquiera de nuestros servicios, en incumplimiento con las instrucciones que pueden procesar las computadoras en nuestras páginas web (por ejemplo, archivos robots.txt…)", y abusar de los servicios o interferir con ellos.
+  - [robots.txt de Trends](https://trends.google.com/robots.txt) (revisado el 2026-12-07) solo bloquea `/explore?` y `/trends/explore?`; no bloquea `/trending` ni `/trending/rss`.
+  - Restricción para el bot: una consulta por fuente y por día, sin evadir límites (sección 4 de `AGENTS.md`), y revisar de nuevo `robots.txt` y los términos antes de publicar el bot.
+- Decisión (2026-12-07): **se adopta la opción B**. El bot toma las tendencias y su categoría de la página de tendencias (bloque `ds:0`) y los titulares del RSS de Trends: 2 consultas a Google por día.
+  - Por qué: cumple todo lo de la regla de decisión en los días medidos: trae IDs de categoría que el código clasifica, es gratis, sin clave ni sesión, con una consulta por fuente y por día; la cobertura fue de 96,0 % y 94,6 % (mínimo: 66,7 %), y la estructura fue la misma.
+  - El RSS no sirve solo: no trae categoría y trae 10 tendencias contra 111–126 de la página. Se queda para los titulares.
+  - La opción A no se probó (C12 y H9 no aplican).
+  - Limitación: solo 2 días medidos, no seguidos (2 y 7 de diciembre), en vez de 3; la decisión se tomó después del plazo del 4 de diciembre. La fuente no está documentada y puede cambiar: el bot debe usar la respuesta guardada (C10) y avisar si la estructura cambia (C9).
 
 ## Relación con el plan
 
@@ -198,4 +215,4 @@ Si B se descarta el día 2 o 3, se decide igual el viernes con los días medidos
 
 - ¿Las tendencias de "Otros" se muestran, se esconden o solo se cuentan en el resumen? Pasa a la spec del bot cuando haya más claridad para definirla.
 - Texto exacto del aviso cuando el bot usa la respuesta guardada. Propuesta: "⚠️ Hoy no pude traer las tendencias. Te muestro las del {fecha}." Pasa a la spec del bot cuando haya más claridad para definirla.
-- ¿Cuáles son las URLs de las 4 secciones de Google Noticias Colombia y corresponden a las 4 categorías del bot? (H9) Se responde durante la PoC.
+- ¿Cuáles son las URLs de las 4 secciones de Google Noticias Colombia y corresponden a las 4 categorías del bot? (H9) No aplica (2026-12-07): se adoptó la opción B y la opción A no se probó.
