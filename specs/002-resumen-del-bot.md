@@ -153,6 +153,8 @@ Los textos exactos viven en `src/tendencias_bot/textos.py` (sección 8 de `AGENT
 - Telegram: sondeo con `getUpdates` (long polling, `timeout=30`) solo para el computador personal (sección 4 de `AGENTS.md`); cada petición lleva tiempo de espera máximo.
 - Sin dependencias nuevas: `urllib`, `json` y `sqlite3` de la biblioteca estándar; `.env` se lee con código propio de pocas líneas.
 - El comando de captura de la spec 001 se queda como herramienta manual y para exportar fixtures; usa la misma lógica de "tendencias del día" que el bot.
+- Solo se usa `TELEGRAM_BOT_TOKEN`. El token secreto (`TELEGRAM_SECRET_TOKEN`) es solo para webhooks y no se mezcla con `getUpdates`; vuelve con la spec del despliegue.
+- Excepción aprobada el 2026-12-07: las respuestas de Telegram (`*_doc_*.json`) siguen la documentación oficial porque el bot aún no existe; se reemplazan por capturas reales después.
 - Las pruebas usan respuestas reales guardadas de Google (spec 001) y de Telegram, sin token y con fecha de captura.
 
 ## Preguntas abiertas
