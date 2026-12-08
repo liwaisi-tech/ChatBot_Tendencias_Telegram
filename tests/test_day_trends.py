@@ -158,3 +158,46 @@ def test_the_uncategorized_count_matches_the_rows_that_lost_their_category(store
     summary = build_summary(result.trends)
     assert summary.uncategorized == 3
     assert not {trend.term for trend in missing} & {trend.term for trend in summary.others}
+
+
+BROKEN = b"<html>sin datos</html>"
+
+
+def test_a_broken_page_today_falls_back_to_the_last_valid_capture(store, caplog):
+    load(store, FakeGoogle([PAGE], [RSS]), clock_at(2))
+    google = FakeGoogle([BROKEN], [RSS])
+
+    with caplog.at_level(logging.INFO):
+        result = load(store, google, clock_at(3))
+
+    assert len(google.requested) == 2
+    assert result.data_date == date(2026, 12, 2)
+    assert len(result.trends) == 126
+    messages = [record.getMessage() for record in caplog.records]
+    assert textos.STRUCTURE_FALLBACK.format(date="2026-12-02") in messages
+
+
+def test_the_fallback_skips_every_broken_capture_until_a_valid_one(store):
+    load(store, FakeGoogle([PAGE], [RSS]), clock_at(2))
+    load(store, FakeGoogle([BROKEN], [RSS]), clock_at(3))
+
+    result = load(store, FakeGoogle([BROKEN], [RSS]), clock_at(4))
+
+    assert result.data_date == date(2026, 12, 2)
+
+
+def test_the_fallback_needs_no_extra_requests_on_later_calls(store):
+    load(store, FakeGoogle([PAGE], [RSS]), clock_at(2))
+    load(store, FakeGoogle([BROKEN], [RSS]), clock_at(3))
+    again = FakeGoogle([], [])
+
+    result = load(store, again, clock_at(3, hour=20))
+
+    assert again.requested == []
+    assert result.data_date == date(2026, 12, 2)
+
+
+def test_when_every_saved_capture_is_broken_it_returns_none(store):
+    load(store, FakeGoogle([BROKEN], [RSS]), clock_at(2))
+
+    assert load(store, FakeGoogle([BROKEN], [RSS]), clock_at(3)) is None
