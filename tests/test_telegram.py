@@ -176,9 +176,12 @@ def test_parse_update_ignores_messages_without_text():
     [
         http_error(500),
         http_error(401),
+        http_error(404),
         http_error(400),
         urllib.error.URLError(f"fallo en {TOKEN}"),
         TimeoutError(TOKEN),
+        fixture_bytes("telegram_unauthorized_doc_2026-12-07.json"),
+        b"<html>",
     ],
 )
 def test_the_token_never_appears_in_any_raised_error(failure):
@@ -187,7 +190,7 @@ def test_the_token_never_appears_in_any_raised_error(failure):
         attempt()
     error = caught.value
     assert error.__cause__ is None
-    assert error.__suppress_context__ is True
-    for text in (str(error), repr(error), repr(error.__context__), str(error.__context__)):
+    assert error.__context__ is None
+    for text in (str(error), repr(error)):
         assert TOKEN not in text
         assert "api.telegram.org" not in text
