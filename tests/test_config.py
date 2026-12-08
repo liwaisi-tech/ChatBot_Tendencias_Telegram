@@ -45,3 +45,25 @@ def test_empty_value_raises_without_leaking_values(tmp_path):
 def test_env_path_points_to_the_repository_root():
     assert ENV_PATH.name == ".env"
     assert (ENV_PATH.parent / "pyproject.toml").exists()
+
+
+def test_reads_a_file_saved_with_a_utf8_bom(tmp_path):
+    path = tmp_path / ".env"
+    path.write_bytes(b"\xef\xbb\xbf" + f"TELEGRAM_BOT_TOKEN={TOKEN}\n".encode())
+    assert load_token(path) == TOKEN
+
+
+def test_accepts_the_export_prefix(tmp_path):
+    path = write_env(tmp_path, f"export TELEGRAM_BOT_TOKEN={TOKEN}\n")
+    assert load_token(path) == TOKEN
+
+
+def test_a_file_that_is_not_utf8_raises_missing_token_without_context(tmp_path):
+    path = tmp_path / ".env"
+    path.write_bytes(b"TELEGRAM_BOT_TOKEN=\xff\xfe\n")
+    with pytest.raises(MissingToken) as caught:
+        load_token(path)
+    assert "UTF-8" in str(caught.value)
+    assert "\\xff" not in str(caught.value)
+    assert caught.value.__context__ is None
+    assert caught.value.__cause__ is None

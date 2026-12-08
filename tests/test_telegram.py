@@ -113,6 +113,13 @@ def test_call_retries_network_errors_twice_with_growing_waits_then_fails():
     assert sleep.calls == [2, 4]
 
 
+def test_call_retries_http_protocol_errors_as_network_errors():
+    body = fixture_bytes("telegram_send_message_doc_2026-12-07.json")
+    network, sleep, attempt = run([http.client.RemoteDisconnected("x"), body])
+    assert attempt()["ok"] is True
+    assert sleep.calls == [2]
+
+
 def test_call_retries_a_server_error_and_then_succeeds():
     body = fixture_bytes("telegram_send_message_doc_2026-12-07.json")
     network, sleep, attempt = run([http_error(502), body])
@@ -180,6 +187,8 @@ def test_parse_update_ignores_messages_without_text():
         http_error(400),
         urllib.error.URLError(f"fallo en {TOKEN}"),
         TimeoutError(TOKEN),
+        http.client.RemoteDisconnected(TOKEN),
+        http.client.IncompleteRead(b"x"),
         fixture_bytes("telegram_unauthorized_doc_2026-12-07.json"),
         b"<html>",
     ],
