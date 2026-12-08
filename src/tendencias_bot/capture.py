@@ -4,59 +4,19 @@ import argparse
 import logging
 import time
 import urllib.request
-from datetime import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS, CaptureStore
+from tendencias_bot.day_trends import fetch_sources
 from tendencias_bot.domain.categories import measure_coverage
 
-BOGOTA = ZoneInfo("America/Bogota")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = REPO_ROOT / "data" / "tendencias.db"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 
 logger = logging.getLogger(__name__)
-
-
-def _name(source):
-    return textos.SOURCE_NAMES[source]
-
-
-def _saved_body(store, source):
-    """Devuelve la última respuesta guardada (o None) e informa su fecha."""
-    saved = store.latest(source)
-    if saved is None:
-        logger.warning(textos.NOTHING_SAVED.format(source=_name(source)))
-        return None
-    body, captured_at = saved
-    readable = datetime.fromisoformat(captured_at).astimezone(BOGOTA).strftime("%Y-%m-%d %H:%M")
-    logger.info(textos.USING_SAVED.format(source=_name(source), date=readable))
-    return body
-
-
-def _capture_source(store, source, request, day, captured_at, open_url, sleep):
-    if store.queried_today(source, day):
-        logger.info(textos.ALREADY_QUERIED.format(source=_name(source)))
-        return _saved_body(store, source)
-    try:
-        body, requests = google_trends.download(request, open_url=open_url, sleep=sleep)
-    except google_trends.RateLimited as error:
-        return _failed(store, source, day, "rate_limited", error.attempts, textos.RATE_LIMITED)
-    except Exception as error:  # un fallo inesperado no debe tumbar la captura
-        requests = getattr(error, "attempts", 1)
-        return _failed(store, source, day, "failed", requests, textos.DOWNLOAD_FAILED)
-    store.record_capture(source, day, captured_at, body, requests)
-    logger.info(textos.DOWNLOADED.format(source=_name(source), requests=requests))
-    return body
-
-
-def _failed(store, source, day, outcome, requests, message):
-    store.log_query(day, source, requests, outcome)
-    logger.warning(message.format(source=_name(source), requests=requests))
-    return _saved_body(store, source)
 
 
 def _log_coverage(body, day):
@@ -80,22 +40,16 @@ def _log_coverage(body, day):
 
 def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
     """Captura la página de tendencias y luego el RSS. Devuelve el cuerpo de cada fuente."""
-    moment = (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA)
-    day = moment.date().isoformat()
-    captured_at = moment.isoformat()
-    internal = _capture_source(
-        store, SOURCE_INTERNAL, google_trends.build_internal_request(),
-        day, captured_at, open_url, sleep,
-    )  # fmt: skip
-    rss = _capture_source(
-        store, SOURCE_RSS, google_trends.build_rss_request(),
-        day, captured_at, open_url, sleep,
-    )  # fmt: skip
-    if internal is not None:
-        _log_coverage(internal, day)
+    day, bodies = fetch_sources(store, open_url, sleep, now)
+    if bodies[SOURCE_INTERNAL] is not None:
+        _log_coverage(bodies[SOURCE_INTERNAL], day)
     queries, requests = store.day_totals(day)
     logger.info(textos.DAY_SUMMARY.format(day=day, queries=queries, requests=requests))
-    return {SOURCE_INTERNAL: internal, SOURCE_RSS: rss}
+    return bodies
+
+
+def _name(source):
+    return textos.SOURCE_NAMES[source]
 
 
 def export_fixtures(store):

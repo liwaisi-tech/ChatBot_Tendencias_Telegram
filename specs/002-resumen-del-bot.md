@@ -73,7 +73,7 @@ Los textos exactos viven en `src/tendencias_bot/textos.py` (sección 8 de `AGENT
 
 - **Dado** tendencias que caen en Otros y tendencias sin categoría
 - **Cuando** se arma el resumen
-- **Entonces** al final aparece una línea con el total de Otros y la instrucción "Escribe «ver otras» para verlas"; las tendencias sin categoría no se cuentan en Otros ni en ninguna categoría y su número queda en el log (C8 de la spec 001).
+- **Entonces** al final aparece una línea con el total de Otros y la instrucción "Escribe «ver otras» para verlas"; las tendencias sin categoría no se cuentan en Otros ni en ninguna categoría y su número queda en el log (C8 de la spec 001). Si no hay ninguna tendencia en Otros, esa línea no aparece.
 
 ### C5: Ver otras
 

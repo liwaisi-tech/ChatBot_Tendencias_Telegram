@@ -19,6 +19,8 @@ COVERAGE = (
     "Cobertura del {day}: {covered} de {total} tendencias traen una categoría "
     "distinta de «Otro» ({percent} %). Sin categoría: {uncategorized}."
 )
+STRUCTURE_CHANGED_NO_DATA = "Google cambió su página y no se pueden leer las tendencias: {error}."
+UNCATEGORIZED = "Tendencias sin categoría: {count}."
 STRUCTURE_CHANGED = "No se pudo medir la cobertura de categorías: {error}."
 EXPORTED = "Se copió la última captura a {path}."
 NOTHING_TO_EXPORT = "No hay nada para exportar de {source}: primero corre la captura."
