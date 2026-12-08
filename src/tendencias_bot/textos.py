@@ -1,4 +1,4 @@
-"""Textos que ve la persona (consola y registro). Español de Colombia."""
+"""Textos que ve la persona (bot, consola y registro). Español de Colombia."""
 
 SOURCE_NAMES = {
     "trends_internal": "página de tendencias",
