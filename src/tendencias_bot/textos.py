@@ -26,3 +26,46 @@ COMMAND_DESCRIPTION = (
     "Descarga y guarda las tendencias de Google de hoy, una vez por fuente y por día."
 )
 EXPORT_HELP = "Copia la última captura de cada fuente a tests/fixtures/ en vez de descargar."
+
+TODAY_BUTTON = "Tendencias de hoy"
+START = (
+    "¡Hola! 👋 Te cuento de qué habla Colombia hoy, según lo que más se busca en Google "
+    "en las últimas 24 horas.\n\n"
+    "Toca «Tendencias de hoy» para ver el resumen por temas: noticias y política, "
+    "deportes, entretenimiento, y ciencia y tecnología."
+)
+NO_DATA = "Hoy no tengo tendencias para mostrarte. 😕 Intenta de nuevo un poco más tarde."
+NO_OTHERS = "Hoy no hay tendencias de otros temas."
+DATE_LINE = "📅 Tendencias del {date}"
+STALE_NOTICE = "⚠️ Google no pudo entregar las tendencias de hoy. Te muestro las del {date}."
+CATEGORY_LINE = "{emoji} {name} ({total})"
+NO_TRENDS = "sin tendencias hoy"
+OTHERS_LINE = "🗂️ Otros ({total}). Escribe «ver otras» para verlas."
+MORE_TRENDS = "…y {count} más"
+SEE_OTHERS = "ver otras"
+MILLION_ONE = "1 millón+"
+MILLIONS = "{count} millones+"
+THOUSANDS = "{count} mil+"
+MONTHS = (
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+)
+DATE_TEXT = "{day} de {month} de {year}"
+
+# Las llaves son los valores de BotCategory.
+CATEGORY_NAMES = {
+    "news_politics": ("📰", "Noticias y política"),
+    "sports": ("⚽", "Deportes"),
+    "entertainment": ("🎬", "Entretenimiento"),
+    "science_tech": ("🔬", "Ciencia y tecnología"),
+}

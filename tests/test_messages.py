@@ -81,7 +81,7 @@ def test_an_empty_category_says_there_are_no_trends_today():
 
 
 def test_last_line_counts_others_and_explains_how_to_see_them():
-    trends = [trend("a", 1), trend("b", 2), trend("sin", 3, None)]
+    trends = [trend("a", 1), trend("b", 2), Trend("sin", 3, None)]
 
     last = summary_message(build_summary(trends), TODAY, TODAY).splitlines()[-1]
 
@@ -99,7 +99,8 @@ def test_summary_warns_before_the_date_when_data_is_old():
     lines = message.splitlines()
 
     assert lines[0] == (
-        "⚠️ Google no pudo entregar las tendencias de hoy. Te muestro las del 6 de diciembre de 2026."
+        "⚠️ Google no pudo entregar las tendencias de hoy. "
+        "Te muestro las del 6 de diciembre de 2026."
     )
     assert lines[1] == "📅 Tendencias del 6 de diciembre de 2026"
 
