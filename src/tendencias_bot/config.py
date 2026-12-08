@@ -1,4 +1,7 @@
-"""Lectura del token de Telegram desde el archivo .env."""
+"""Lectura del token de Telegram desde el archivo .env.
+
+No se admiten comentarios después del valor: `CLAVE=valor # nota` guarda toda la línea.
+"""
 
 from pathlib import Path
 
@@ -13,15 +16,22 @@ class MissingToken(Exception):
 
 
 def load_token(path=ENV_PATH):
-    try:
-        lines = Path(path).read_text(encoding="utf-8").splitlines()
-    except OSError:
-        raise MissingToken(textos.MISSING_TOKEN) from None
-    for line in lines:
+    text, problem = _read_text(path)
+    for line in text.splitlines():
         key, _, value = line.partition("=")
-        if key.strip() == TOKEN_KEY and _clean(value):
+        if key.strip().removeprefix("export").strip() == TOKEN_KEY and _clean(value):
             return _clean(value)
-    raise MissingToken(textos.MISSING_TOKEN)
+    raise MissingToken(problem)
+
+
+def _read_text(path):
+    """Devuelve (texto, mensaje de problema si no se encuentra el token)."""
+    try:
+        return Path(path).read_text(encoding="utf-8-sig"), textos.MISSING_TOKEN
+    except UnicodeDecodeError:
+        return "", textos.ENV_NOT_UTF8
+    except OSError:
+        return "", textos.MISSING_TOKEN
 
 
 def _clean(value):

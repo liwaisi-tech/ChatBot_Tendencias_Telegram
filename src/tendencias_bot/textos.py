@@ -85,3 +85,7 @@ TOKEN_REJECTED = (
     "sea el que te dio BotFather, completo y sin espacios."
 )
 TELEGRAM_ERROR = "No se pudo hablar con Telegram. Revisa tu conexión a internet e intenta de nuevo."
+ENV_NOT_UTF8 = (
+    "No pude leer el archivo .env. Guárdalo de nuevo con la codificación UTF-8 "
+    "y revisa que TELEGRAM_BOT_TOKEN tenga el token de BotFather."
+)

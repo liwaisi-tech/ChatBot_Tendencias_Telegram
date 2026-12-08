@@ -1,5 +1,6 @@
 """Adaptador de Telegram: arma los pedidos y los envía sin dejar el token en errores."""
 
+import http.client
 import json
 import time
 import urllib.error
@@ -70,7 +71,7 @@ def _read(request, open_url):
             return response.read(), None
     except urllib.error.HTTPError as error:
         return None, error.code
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, http.client.HTTPException, OSError):
         return None, 0
 
 
