@@ -48,17 +48,13 @@ def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=No
     return bodies
 
 
-def _name(source):
-    return textos.SOURCE_NAMES[source]
-
-
 def export_fixtures(store):
     """Copia la última captura de cada fuente a tests/fixtures/."""
     for source in (SOURCE_INTERNAL, SOURCE_RSS):
         try:
             path = store.export_fixture(source, FIXTURES_DIR)
         except LookupError:
-            print(textos.NOTHING_TO_EXPORT.format(source=_name(source)))
+            print(textos.NOTHING_TO_EXPORT.format(source=textos.SOURCE_NAMES[source]))
         else:
             print(textos.EXPORTED.format(path=path))
 
