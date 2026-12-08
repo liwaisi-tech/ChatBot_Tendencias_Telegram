@@ -75,3 +75,13 @@ CATEGORY_NAMES = {
     "entertainment": ("🎬", "Entretenimiento"),
     "science_tech": ("🔬", "Ciencia y tecnología"),
 }
+
+MISSING_TOKEN = (
+    "No encontré el token de Telegram. Crea el archivo .env copiando .env.example "
+    "y pega en TELEGRAM_BOT_TOKEN el token que te dio BotFather."
+)
+TOKEN_REJECTED = (
+    "Telegram no aceptó el token. Revisa que TELEGRAM_BOT_TOKEN en el archivo .env "
+    "sea el que te dio BotFather, completo y sin espacios."
+)
+TELEGRAM_ERROR = "No se pudo hablar con Telegram. Revisa tu conexión a internet e intenta de nuevo."

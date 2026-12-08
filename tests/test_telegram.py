@@ -1,6 +1,5 @@
 import http.client
 import json
-import socket
 import urllib.error
 from pathlib import Path
 
@@ -179,7 +178,7 @@ def test_parse_update_ignores_messages_without_text():
         http_error(401),
         http_error(400),
         urllib.error.URLError(f"fallo en {TOKEN}"),
-        socket.timeout(TOKEN),
+        TimeoutError(TOKEN),
     ],
 )
 def test_the_token_never_appears_in_any_raised_error(failure):
