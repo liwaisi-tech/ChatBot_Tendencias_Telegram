@@ -12,13 +12,14 @@ Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
 Corre gratis en el computador de una persona (localhost, sin Docker).
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
-**Fase actual: prueba de concepto (PoC) de la fuente de datos.**
-- Opción B (primera a probar): página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`. Trae la categoría de Google, pero no está documentada. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
-- Opción A (respaldo): secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias.
-- RSS de Google Trends: trae las tendencias sin categoría.
-- Criterios: gratis, sin clave por persona, estable el día de la sesión, al menos dos tercios de las tendencias con categoría distinta de "Otro", una consulta por fuente y por día (ver sección 4).
+**Fase actual: el bot con el resumen funciona en un computador personal (spec 002, implementada). Sigue el detalle de una categoría.**
 
-Fuera de alcance mientras dure la PoC: el bot de Telegram, el resumen, el detalle y cualquier despliegue.
+Fuente de datos (decisión de la spec 001, 2026-12-07: opción B):
+- Opción B, en uso: página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`, con la categoría de Google. No está documentada y puede cambiar. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
+- RSS de Google Trends: trae los titulares de cada tendencia, sin categoría.
+- Opción A, respaldo sin probar: secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias. Solo entra si la opción B deja de funcionar.
+
+Fuera de alcance por ahora: cualquier despliegue en un servidor.
 
 ## 2. Comandos
 
