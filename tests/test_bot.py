@@ -67,7 +67,11 @@ class FakeInternet:
         return FakeResponse(step)
 
     def sent(self, method):
-        return [r for r in self.telegram_requests if r.full_url.endswith("/" + method)]
+        return [
+            r
+            for r in self.telegram_requests
+            if urllib.parse.urlsplit(r.full_url).path.endswith("/" + method)
+        ]
 
     def sent_texts(self):
         return [json.loads(r.data)["text"] for r in self.sent("sendMessage")]
