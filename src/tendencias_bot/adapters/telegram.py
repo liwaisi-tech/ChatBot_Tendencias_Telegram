@@ -32,6 +32,10 @@ class Update:
     text: str | None = None
 
 
+def build_get_me_request(token):
+    return urllib.request.Request(API_URL.format(token=token, method="getMe"), method="GET")
+
+
 def build_get_updates_request(token, offset):
     query = urllib.parse.urlencode({"offset": offset, "limit": 1, "timeout": LONG_POLL_SECONDS})
     url = API_URL.format(token=token, method="getUpdates") + "?" + query
