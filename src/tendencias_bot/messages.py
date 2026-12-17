@@ -44,7 +44,8 @@ def summary_message(summary: Summary, data_date: date, today: date) -> str:
         emoji, name = textos.CATEGORY_NAMES[item.category.value]
         lines += ["", textos.CATEGORY_LINE.format(emoji=emoji, name=name, total=item.total)]
         lines += [trend_line(trend) for trend in item.top] or [textos.NO_TRENDS]
-    lines += ["", textos.OTHERS_LINE.format(total=len(summary.others))]
+    if summary.others:
+        lines += ["", textos.OTHERS_LINE.format(total=len(summary.others))]
     return "\n".join(lines)
 
 
