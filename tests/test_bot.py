@@ -291,3 +291,41 @@ def test_main_without_a_token_prints_the_clear_text_and_exits_with_code_1(
 
     assert caught.value.code == 1
     assert textos.MISSING_TOKEN in capsys.readouterr().err
+
+
+def test_main_without_internet_at_startup_shows_a_clear_text_and_exits_with_code_1(
+    tmp_path, monkeypatch, capsys, caplog
+):
+    monkeypatch.setattr(bot, "DB_PATH", tmp_path / "data" / "tendencias.db")
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"TELEGRAM_BOT_TOKEN={TOKEN}\n", encoding="utf-8")
+    offline = FakeInternet({"getMe": [urllib.error.URLError(f"sin red en {TOKEN}")] * 3})
+
+    with caplog.at_level(logging.DEBUG), pytest.raises(SystemExit) as caught:
+        bot.main(env_path=env_file, open_url=offline, sleep=no_sleep)
+
+    assert caught.value.code == 1
+    captured = capsys.readouterr()
+    assert textos.TELEGRAM_ERROR in captured.err
+    assert TOKEN not in captured.err + captured.out + caplog.text
+
+
+def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(store, caplog):
+    failure = urllib.error.URLError(f"sin red en {TOKEN}")
+    internet = FakeInternet(
+        {
+            "getMe": [GET_ME],
+            "getUpdates": [failure, failure, failure, updates_body(1)],
+            "sendMessage": [SEND_OK],
+        }
+    )
+    waits = []
+
+    with caplog.at_level(logging.DEBUG):
+        bot.run_bot(TOKEN, store, internet, waits.append, at_day(), max_updates=1)
+
+    assert len(internet.sent("sendMessage")) == 1
+    assert any(record.levelno >= logging.WARNING for record in caplog.records)
+    assert TOKEN not in caplog.text
+    assert waits[:2] == [2, 4]
+    assert len(waits) == 3 and 4 < waits[2] <= 60
