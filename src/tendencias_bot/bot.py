@@ -92,21 +92,21 @@ def run_bot(token, store, open_url, sleep, now, max_updates=None):
         _handle_safely(update, token, store, open_url, sleep, now)
 
 
-def _serve(token):
+def _serve(token, open_url, sleep):
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     store = CaptureStore(DB_PATH)
     try:
-        run_bot(token, store, urllib.request.urlopen, time.sleep, None)
+        run_bot(token, store, open_url, sleep, None)
     finally:
         store.close()
 
 
-def main(env_path=None, argv=()):
+def main(env_path=None, argv=(), open_url=urllib.request.urlopen, sleep=time.sleep):
     argparse.ArgumentParser(description=textos.BOT_COMMAND_DESCRIPTION).parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     try:
-        _serve(load_token(env_path or ENV_PATH))
-    except (MissingToken, telegram.TokenRejected) as error:
+        _serve(load_token(env_path or ENV_PATH), open_url, sleep)
+    except (MissingToken, telegram.TelegramError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
