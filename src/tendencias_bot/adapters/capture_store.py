@@ -28,9 +28,25 @@ class CaptureStore:
                 "(day TEXT NOT NULL, source TEXT NOT NULL, "
                 "http_requests INTEGER NOT NULL, outcome TEXT NOT NULL)"
             )
+            self._connection.execute(
+                "CREATE TABLE IF NOT EXISTS answered_messages "
+                "(day TEXT PRIMARY KEY, count INTEGER NOT NULL)"
+            )
 
     def close(self):
         self._connection.close()
+
+    def count_answer(self, day):
+        """Suma un mensaje respondido al día y devuelve el total del día."""
+        with self._connection:
+            self._connection.execute(
+                "INSERT INTO answered_messages (day, count) VALUES (?, 1) "
+                "ON CONFLICT(day) DO UPDATE SET count = count + 1",
+                (day,),
+            )
+        return self._connection.execute(
+            "SELECT count FROM answered_messages WHERE day = ?", (day,)
+        ).fetchone()[0]
 
     def save(self, source, day, captured_at, body):
         with self._connection:

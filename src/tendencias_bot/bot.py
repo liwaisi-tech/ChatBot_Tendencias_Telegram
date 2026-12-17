@@ -1,0 +1,117 @@
+"""Arranque del bot: recibe mensajes de Telegram y responde con las tendencias del día."""
+
+import argparse
+import logging
+import sys
+import time
+import urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from tendencias_bot import messages, textos
+from tendencias_bot.adapters import telegram
+from tendencias_bot.adapters.capture_store import CaptureStore
+from tendencias_bot.capture import DB_PATH
+from tendencias_bot.config import ENV_PATH, MissingToken, load_token
+from tendencias_bot.day_trends import get_day_trends
+from tendencias_bot.domain.summary import build_summary
+
+BOGOTA = ZoneInfo("America/Bogota")
+RETRY_WAIT_SECONDS = 30
+
+logger = logging.getLogger(__name__)
+
+
+def _today(now):
+    return (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA).date()
+
+
+def reply_for(text, store, open_url, sleep, now):
+    """Devuelve (texto de la respuesta, si lleva el teclado)."""
+    if text.strip() == "/start":
+        return messages.start_message(), True
+    day_trends = get_day_trends(store, open_url, sleep, now)
+    if day_trends is None:
+        return messages.no_data_message(), False
+    summary = build_summary(day_trends.trends)
+    today = _today(now)
+    if messages.is_see_others(text):
+        return messages.others_message(summary, day_trends.data_date, today), False
+    return messages.summary_message(summary, day_trends.data_date, today), False
+
+
+def handle_update(update, token, store, open_url, sleep, now):
+    """Responde un mensaje con texto; los demás no reciben respuesta."""
+    if update.text is None or update.chat_id is None:
+        return
+    text, keyboard = reply_for(update.text, store, open_url, sleep, now)
+    request = telegram.build_send_message_request(token, update.chat_id, text, keyboard)
+    telegram.call(request, open_url, sleep)
+    day = _today(now).isoformat()
+    answered = store.count_answer(day)
+    queries, _ = store.day_totals(day)
+    logger.info(textos.BOT_DAY_SUMMARY.format(day=day, queries=queries, answered=answered))
+
+
+def _next_update(token, offset, open_url, sleep):
+    """Pide un mensaje nuevo. Devuelve None si no hay o si Telegram falló."""
+    try:
+        data = telegram.call(telegram.build_get_updates_request(token, offset), open_url, sleep)
+    except telegram.TokenRejected:
+        raise
+    except telegram.TelegramError as error:
+        logger.warning(textos.BOT_UPDATE_FAILED.format(error=error))
+        sleep(RETRY_WAIT_SECONDS)
+        return None
+    results = data.get("result") or []
+    return telegram.parse_update(results[0]) if results else None
+
+
+def _handle_safely(update, token, store, open_url, sleep, now):
+    try:
+        handle_update(update, token, store, open_url, sleep, now)
+    except telegram.TokenRejected:
+        raise
+    except telegram.TelegramError as error:
+        logger.warning(textos.BOT_UPDATE_FAILED.format(error=error))
+    except Exception as error:  # un mensaje con problemas no debe tumbar el bot
+        logger.warning(textos.BOT_UPDATE_FAILED.format(error=type(error).__name__))
+
+
+def run_bot(token, store, open_url, sleep, now, max_updates=None):
+    """Ciclo de mensajes. `max_updates` solo sirve para que las pruebas terminen."""
+    telegram.call(telegram.build_get_me_request(token), open_url, sleep)
+    logger.info(textos.BOT_STARTED)
+    offset, received = 0, 0
+    while max_updates is None or received < max_updates:
+        update = _next_update(token, offset, open_url, sleep)
+        if update is None:
+            continue
+        received += 1
+        offset = update.update_id + 1
+        _handle_safely(update, token, store, open_url, sleep, now)
+
+
+def _serve(token, open_url, sleep):
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    store = CaptureStore(DB_PATH)
+    try:
+        run_bot(token, store, open_url, sleep, None)
+    finally:
+        store.close()
+
+
+def main(env_path=None, argv=(), open_url=urllib.request.urlopen, sleep=time.sleep):
+    argparse.ArgumentParser(description=textos.BOT_COMMAND_DESCRIPTION).parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    try:
+        _serve(load_token(env_path or ENV_PATH), open_url, sleep)
+    except (MissingToken, telegram.TelegramError) as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print(textos.BOT_STOPPED)
+
+
+if __name__ == "__main__":
+    main(argv=sys.argv[1:])

@@ -144,3 +144,25 @@ def test_record_capture_leaves_nothing_behind_if_it_fails_halfway(store, db_path
 
     assert rows(db_path, "captures_trends_internal") == []
     assert store.queried_today(SOURCE_INTERNAL, "2026-12-02") is False
+
+
+def test_count_answer_adds_one_per_call_and_returns_the_day_total(store):
+    assert store.count_answer("2026-12-02") == 1
+    assert store.count_answer("2026-12-02") == 2
+    assert store.count_answer("2026-12-02") == 3
+
+
+def test_count_answer_keeps_each_day_separate(store):
+    store.count_answer("2026-12-02")
+    store.count_answer("2026-12-02")
+
+    assert store.count_answer("2026-12-03") == 1
+    assert store.count_answer("2026-12-02") == 3
+
+
+def test_count_answer_survives_closing_and_reopening_the_database(store, db_path):
+    store.count_answer("2026-12-02")
+    store.count_answer("2026-12-02")
+    store.close()
+
+    assert CaptureStore(db_path).count_answer("2026-12-02") == 3

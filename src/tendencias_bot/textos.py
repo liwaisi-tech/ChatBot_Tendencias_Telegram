@@ -89,3 +89,9 @@ ENV_NOT_UTF8 = (
     "No pude leer el archivo .env. Guárdalo de nuevo con la codificación UTF-8 "
     "y revisa que TELEGRAM_BOT_TOKEN tenga el token de BotFather."
 )
+
+BOT_COMMAND_DESCRIPTION = "Pone a funcionar el bot de Telegram con las tendencias de Colombia."
+BOT_STARTED = "El bot está en marcha. Escríbele en Telegram. Para detenerlo, pulsa Ctrl+C."
+BOT_STOPPED = "El bot se detuvo. ¡Hasta pronto!"
+BOT_UPDATE_FAILED = "No se pudo atender un mensaje ({error}). Se sigue con el siguiente."
+BOT_DAY_SUMMARY = "Hoy {day}: {queries} consultas a Google, {answered} mensajes respondidos."
