@@ -5,6 +5,7 @@ import logging
 import sys
 import time
 import urllib.request
+from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -14,7 +15,7 @@ from tendencias_bot.adapters.capture_store import CaptureStore
 from tendencias_bot.capture import DB_PATH
 from tendencias_bot.config import ENV_PATH, MissingToken, load_token
 from tendencias_bot.day_trends import get_day_trends
-from tendencias_bot.domain.summary import build_summary
+from tendencias_bot.domain.summary import build_summary, category_trends
 
 BOGOTA = ZoneInfo("America/Bogota")
 RETRY_WAIT_SECONDS = 30
@@ -34,26 +35,49 @@ def _is_old(update, started_at):
     return update.date is not None and update.date < started_at
 
 
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    keyboard: dict | None = None
+    html: bool = False
+
+
+def _day_reply(text, day_trends, today):
+    """La respuesta cuando ya hay tendencias del día."""
+    if messages.is_see_others(text):
+        summary = build_summary(day_trends.trends)
+        others = messages.others_message(summary, day_trends.data_date, today)
+        return Reply(others, telegram.remove_keyboard())
+    category = messages.category_for(text)
+    if category is not None:
+        trends = category_trends(day_trends.trends, category)
+        detail = messages.detail_message(category, trends, day_trends.data_date, today)
+        return Reply(detail, telegram.remove_keyboard(), html=True)
+    summary = build_summary(day_trends.trends)
+    shown = messages.summary_message(summary, day_trends.data_date, today)
+    return Reply(shown, telegram.categories_keyboard())
+
+
 def reply_for(text, store, open_url, sleep, now):
-    """Devuelve (texto de la respuesta, si lleva el teclado)."""
+    """Decide la respuesta: texto, teclado y si va con formato HTML."""
     if text.strip() == "/start":
-        return messages.start_message(), True
+        return Reply(messages.start_message(), telegram.today_keyboard())
+    if messages.is_cancel(text):
+        return Reply(textos.CANCELLED, telegram.remove_keyboard())
     day_trends = get_day_trends(store, open_url, sleep, now)
     if day_trends is None:
-        return messages.no_data_message(), False
-    summary = build_summary(day_trends.trends)
-    today = _today(now)
-    if messages.is_see_others(text):
-        return messages.others_message(summary, day_trends.data_date, today), False
-    return messages.summary_message(summary, day_trends.data_date, today), False
+        return Reply(messages.no_data_message())
+    return _day_reply(text, day_trends, _today(now))
 
 
 def handle_update(update, token, store, open_url, sleep, now):
     """Responde un mensaje con texto; los demás no reciben respuesta."""
     if update.text is None or update.chat_id is None:
         return
-    text, keyboard = reply_for(update.text, store, open_url, sleep, now)
-    request = telegram.build_send_message_request(token, update.chat_id, text, keyboard)
+    reply = reply_for(update.text, store, open_url, sleep, now)
+    request = telegram.build_send_message_request(
+        token, update.chat_id, reply.text, reply.keyboard, reply.html
+    )
     telegram.call(request, open_url, sleep)
     day = _today(now).isoformat()
     answered = store.count_answer(day)

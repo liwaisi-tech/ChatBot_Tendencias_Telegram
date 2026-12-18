@@ -101,7 +101,7 @@ def test_each_message_sends_one_reply_and_google_is_queried_twice_a_day(store):
     assert len(internet.google_requests) == 2
 
 
-def test_the_reply_for_cancel_does_not_touch_the_store(store):
+def test_the_reply_for_cancel_needs_no_google_data(store):
     internet = FakeInternet({})
 
     reply = bot.reply_for("cancelar", store, internet, no_sleep, at_day())
