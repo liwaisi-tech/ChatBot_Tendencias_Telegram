@@ -22,8 +22,16 @@ RETRY_WAIT_SECONDS = 30
 logger = logging.getLogger(__name__)
 
 
+def _current_time(now):
+    return (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA)
+
+
 def _today(now):
-    return (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA).date()
+    return _current_time(now).date()
+
+
+def _is_old(update, started_at):
+    return update.date is not None and update.date < started_at
 
 
 def reply_for(text, store, open_url, sleep, now):
@@ -81,6 +89,7 @@ def _handle_safely(update, token, store, open_url, sleep, now):
 def run_bot(token, store, open_url, sleep, now, max_updates=None):
     """Ciclo de mensajes. `max_updates` solo sirve para que las pruebas terminen."""
     telegram.call(telegram.build_get_me_request(token), open_url, sleep)
+    started_at = _current_time(now).timestamp()
     logger.info(textos.BOT_STARTED)
     offset, received = 0, 0
     while max_updates is None or received < max_updates:
@@ -89,6 +98,9 @@ def run_bot(token, store, open_url, sleep, now, max_updates=None):
             continue
         received += 1
         offset = update.update_id + 1
+        if _is_old(update, started_at):
+            logger.info(textos.BOT_OLD_MESSAGE_IGNORED)
+            continue
         _handle_safely(update, token, store, open_url, sleep, now)
 
 

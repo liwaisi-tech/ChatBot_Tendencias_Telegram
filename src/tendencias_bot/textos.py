@@ -94,4 +94,5 @@ BOT_COMMAND_DESCRIPTION = "Pone a funcionar el bot de Telegram con las tendencia
 BOT_STARTED = "El bot está en marcha. Escríbele en Telegram. Para detenerlo, pulsa Ctrl+C."
 BOT_STOPPED = "El bot se detuvo. ¡Hasta pronto!"
 BOT_UPDATE_FAILED = "No se pudo atender un mensaje ({error}). Se sigue con el siguiente."
+BOT_OLD_MESSAGE_IGNORED = "Ignoré un mensaje que llegó mientras el bot estaba apagado."
 BOT_DAY_SUMMARY = "Hoy {day}: {queries} consultas a Google, {answered} mensajes respondidos."

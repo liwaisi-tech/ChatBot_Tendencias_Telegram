@@ -21,12 +21,12 @@ def test_an_old_message_gets_no_reply_no_google_query_and_the_offset_advances(st
     internet = FakeInternet(
         {
             "getMe": [GET_ME],
-            "getUpdates": [updates_body(30, date=OLD), updates_body(31, date=NEW)],
-            "sendMessage": [SEND_OK],
+            "getUpdates": [updates_body(30, date=OLD), updates_body(31, date=OLD)],
+            "sendMessage": [],
         }
     )
 
-    start(internet, store, max_updates=1)
+    start(internet, store, max_updates=2)
 
     assert internet.sent("sendMessage") == []
     assert internet.google_requests == []
