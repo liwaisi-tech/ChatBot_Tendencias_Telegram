@@ -1,5 +1,6 @@
 import logging
 import urllib.parse
+from datetime import timedelta
 
 from bot_fakes import CHAT_ID, GET_ME, SEND_OK, TOKEN, FakeInternet, at_day, start, updates_body
 
@@ -89,3 +90,18 @@ def test_ignoring_an_old_message_is_logged_without_its_text_chat_or_token(store,
     assert secret_text not in caplog.text
     assert str(CHAT_ID) not in caplog.text
     assert TOKEN not in caplog.text
+
+
+def test_a_message_sent_in_the_same_second_the_bot_started_is_answered(store):
+    started_mid_second = at_day()() + timedelta(milliseconds=700)
+    internet = FakeInternet(
+        {
+            "getMe": [GET_ME],
+            "getUpdates": [updates_body(1, date=STARTED_AT)],
+            "sendMessage": [SEND_OK],
+        }
+    )
+
+    start(internet, store, max_updates=1, now=lambda: started_mid_second)
+
+    assert len(internet.sent("sendMessage")) == 1
