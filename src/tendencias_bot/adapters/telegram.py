@@ -43,13 +43,29 @@ def build_get_updates_request(token, offset):
     return urllib.request.Request(url, method="GET")
 
 
-def build_send_message_request(token, chat_id, text, keyboard=False):
+def today_keyboard():
+    return {"keyboard": [[{"text": textos.TODAY_BUTTON}]], "resize_keyboard": True}
+
+
+def categories_keyboard():
+    """Las 4 categorías (en el orden de textos.CATEGORY_NAMES), "Ver otras" y "Cancelar"."""
+    labels = [f"{emoji} {name}" for emoji, name in textos.CATEGORY_NAMES.values()]
+    labels += [textos.SEE_OTHERS_BUTTON, textos.CANCEL_BUTTON]
+    rows = [[{"text": label} for label in labels[i : i + 2]] for i in range(0, len(labels), 2)]
+    return {"keyboard": rows, "resize_keyboard": True}
+
+
+def remove_keyboard():
+    return {"remove_keyboard": True}
+
+
+def build_send_message_request(token, chat_id, text, keyboard=None, html=False):
     body = {"chat_id": chat_id, "text": text}
-    if keyboard:
-        body["reply_markup"] = {
-            "keyboard": [[{"text": textos.TODAY_BUTTON}]],
-            "resize_keyboard": True,
-        }
+    if keyboard is not None:
+        body["reply_markup"] = keyboard
+    if html:
+        body["parse_mode"] = "HTML"
+        body["link_preview_options"] = {"is_disabled": True}
     return urllib.request.Request(
         API_URL.format(token=token, method="sendMessage"),
         data=json.dumps(body).encode("utf-8"),
