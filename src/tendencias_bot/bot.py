@@ -89,7 +89,7 @@ def _handle_safely(update, token, store, open_url, sleep, now):
 def run_bot(token, store, open_url, sleep, now, max_updates=None):
     """Ciclo de mensajes. `max_updates` solo sirve para que las pruebas terminen."""
     telegram.call(telegram.build_get_me_request(token), open_url, sleep)
-    started_at = _current_time(now).timestamp()
+    started_at = int(_current_time(now).timestamp())
     logger.info(textos.BOT_STARTED)
     offset, received = 0, 0
     while max_updates is None or received < max_updates:
