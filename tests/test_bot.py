@@ -9,7 +9,7 @@ from bot_fakes import (
 )
 
 from tendencias_bot import bot, messages, textos
-from tendencias_bot.adapters import google_trends
+from tendencias_bot.adapters import google_trends, telegram
 from tendencias_bot.domain.summary import build_summary
 
 
@@ -18,7 +18,7 @@ def test_start_gets_the_greeting_with_the_keyboard(store):
 
     reply = bot.reply_for("/start", store, internet, no_sleep, at_day())
 
-    assert reply == (messages.start_message(), True)
+    assert reply == bot.Reply(messages.start_message(), telegram.today_keyboard())
     assert internet.google_requests == []
 
 
@@ -26,17 +26,21 @@ def test_see_others_gets_the_list_of_other_topics(store):
     internet = FakeInternet({})
     summary = build_summary(trends_of_the_day())
 
-    text, _ = bot.reply_for("VER OTRAS ", store, internet, no_sleep, at_day())
+    reply = bot.reply_for("VER OTRAS ", store, internet, no_sleep, at_day())
 
-    assert text == messages.others_message(summary, TODAY, TODAY)
+    assert reply.text == messages.others_message(summary, TODAY, TODAY)
+    assert reply.keyboard == telegram.remove_keyboard()
+    assert reply.html is False
 
 
 def test_any_other_text_gets_the_summary_with_its_date_line(store):
     internet = FakeInternet({})
     summary = build_summary(trends_of_the_day())
 
-    text, _ = bot.reply_for("hola, ¿qué hay?", store, internet, no_sleep, at_day())
+    reply = bot.reply_for("hola, ¿qué hay?", store, internet, no_sleep, at_day())
+    text = reply.text
 
+    assert reply.keyboard == telegram.categories_keyboard()
     assert text == messages.summary_message(summary, TODAY, TODAY)
     assert textos.DATE_LINE.format(date=messages.format_date(TODAY)) in text
 
@@ -45,9 +49,9 @@ def test_an_old_capture_is_shown_with_the_stale_notice(store):
     bot.reply_for("hola", store, FakeInternet({}), no_sleep, at_day(2))
     broken = FakeInternet({}, internal=[b"<html>sin datos</html>"])
 
-    text, _ = bot.reply_for("hola", store, broken, no_sleep, at_day(3))
+    reply = bot.reply_for("hola", store, broken, no_sleep, at_day(3))
 
-    assert textos.STALE_NOTICE.format(date=messages.format_date(TODAY)) in text
+    assert textos.STALE_NOTICE.format(date=messages.format_date(TODAY)) in reply.text
 
 
 def test_without_data_the_reply_says_there_are_no_trends(store):
@@ -56,4 +60,4 @@ def test_without_data_the_reply_says_there_are_no_trends(store):
 
     reply = bot.reply_for("hola", store, internet, no_sleep, at_day())
 
-    assert reply == (messages.no_data_message(), False)
+    assert reply == bot.Reply(messages.no_data_message(), None)

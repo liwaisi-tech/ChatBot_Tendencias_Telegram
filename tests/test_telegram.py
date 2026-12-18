@@ -5,14 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from tendencias_bot import textos
+from tendencias_bot import messages, textos
 from tendencias_bot.adapters.telegram import (
     TelegramError,
     TokenRejected,
     build_get_updates_request,
     build_send_message_request,
     call,
+    categories_keyboard,
     parse_update,
+    remove_keyboard,
+    today_keyboard,
 )
 
 TOKEN = "123456:FAKE-token-for-tests"
@@ -89,13 +92,47 @@ def test_send_message_request_is_plain_json_without_keyboard():
 
 
 def test_send_message_request_adds_the_today_button_keyboard():
-    request = build_send_message_request(TOKEN, 555, "Hola", keyboard=True)
+    request = build_send_message_request(TOKEN, 555, "Hola", keyboard=today_keyboard())
     body = json.loads(request.data)
     assert body["reply_markup"] == {
         "keyboard": [[{"text": textos.TODAY_BUTTON}]],
         "resize_keyboard": True,
     }
     assert "parse_mode" not in body
+    assert "link_preview_options" not in body
+
+
+def test_the_categories_keyboard_has_six_buttons_in_rows_of_two():
+    keyboard = categories_keyboard()
+    labels = [[button["text"] for button in row] for row in keyboard["keyboard"]]
+    assert labels == [
+        ["📰 Noticias y política", "⚽ Deportes"],
+        ["🎬 Entretenimiento", "🔬 Ciencia y tecnología"],
+        [textos.SEE_OTHERS_BUTTON, textos.CANCEL_BUTTON],
+    ]
+    assert keyboard["resize_keyboard"] is True
+
+
+def test_every_category_button_label_is_recognized_by_the_messages():
+    labels = [b["text"] for row in categories_keyboard()["keyboard"] for b in row]
+    categories = [messages.category_for(label) for label in labels[:4]]
+    assert all(category is not None for category in categories)
+    assert len(set(categories)) == 4
+    assert messages.is_see_others(labels[4])
+    assert messages.is_cancel(labels[5])
+
+
+def test_remove_keyboard_is_sent_as_reply_markup():
+    request = build_send_message_request(TOKEN, 555, "Listo", keyboard=remove_keyboard())
+    assert json.loads(request.data)["reply_markup"] == {"remove_keyboard": True}
+
+
+def test_html_messages_carry_the_parse_mode_and_no_link_preview():
+    request = build_send_message_request(TOKEN, 555, "<b>x</b>", html=True)
+    body = json.loads(request.data)
+    assert body["parse_mode"] == "HTML"
+    assert body["link_preview_options"] == {"is_disabled": True}
+    assert "reply_markup" not in body
 
 
 def test_call_returns_the_parsed_response_with_a_40_second_timeout():
