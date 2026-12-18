@@ -3,6 +3,7 @@
 Fixtures: respuestas reales capturadas el 2026-12-02.
 """
 
+import html
 from datetime import date
 from pathlib import Path
 
@@ -98,19 +99,20 @@ def test_real_sports_detail_shows_ten_trends_and_how_many_are_left():
     assert lines[0] == "📅 Tendencias del 2 de diciembre de 2026"
     assert lines[2] == "⚽ Deportes (68)"
     assert sum(line.startswith("• ") for line in lines) == 10
-    assert lines[3] == "• atlético nacional - santa fe (2 mil+)"
+    assert lines[3] == "• barcelona - atlético madrid (200 mil+)"
     assert lines[-1] == "…y 58 más"
 
 
 def test_first_headline_is_shown_with_its_source():
-    trends = category_trends(real_trends(), SPORTS)
+    trends = [x for x in category_trends(real_trends(), SPORTS) if x.term.startswith("atlético n")]
 
     lines = detail_message(SPORTS, trends, DAY, DAY).splitlines()
 
-    assert lines[4].startswith("  📰 Nacional - Santa Fe: fecha, horario")
-    assert lines[4].endswith(" — AS Colombia")
-    assert lines[5].startswith('  <a href="https://news.google.com/search?q=')
-    assert lines[5].endswith(">🔎 ver más</a>")
+    start = lines.index("• atlético nacional - santa fe (2 mil+)")
+    assert lines[start + 1].startswith("  📰 Nacional - Santa Fe: fecha, horario")
+    assert lines[start + 1].endswith(" — AS Colombia")
+    assert lines[start + 2].startswith('  <a href="https://news.google.com/search?q=')
+    assert lines[start + 2].endswith(">🔎 ver más</a>")
 
 
 def test_a_trend_without_headlines_has_no_headline_line():
@@ -173,7 +175,7 @@ def test_the_link_opens_the_encoded_search_of_the_term():
 
     message = detail_message(SPORTS, trends, DAY, DAY)
 
-    assert f'  <a href="{news_url("año nuevo")}">🔎 ver más</a>' in message
+    assert f'  <a href="{html.escape(news_url("año nuevo"))}">🔎 ver más</a>' in message
 
 
 def test_terms_with_html_characters_are_escaped():

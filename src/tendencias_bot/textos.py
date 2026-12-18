@@ -52,6 +52,18 @@ NO_TRENDS = "sin tendencias hoy"
 OTHERS_LINE = "🗂️ Otros ({total}). Escribe «ver otras» para verlas."
 MORE_TRENDS = "…y {count} más"
 SEE_OTHERS = "ver otras"
+SEE_OTHERS_BUTTON = "Ver otras"
+CANCEL_BUTTON = "Cancelar"
+CANCEL_WORD = "cancelar"
+CANCELLED = "Listo 👍"
+DETAIL_INVITE = (
+    "👇 ¿Quieres conocer el detalle de una categoría? Toca la que quieras ver, o «Cancelar» si no."
+)
+SEE_MORE = "🔎 ver más"
+SEE_MORE_LINK = '  <a href="{url}">{text}</a>'
+HEADLINE_LINE = "  📰 {title} — {source}"
+HEADLINE_LINE_NO_SOURCE = "  📰 {title}"
+NEWS_SEARCH_URL = "https://news.google.com/search?q={query}&hl=es-419&gl=CO&ceid=CO:es-419"
 MILLION_ONE = "1 millón+"
 MILLIONS = "{count} millones+"
 THOUSANDS = "{count} mil+"
