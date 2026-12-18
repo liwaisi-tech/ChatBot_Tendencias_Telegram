@@ -24,6 +24,9 @@ STRUCTURE_FALLBACK = (
     "La estructura de la página cambió: se usa la última captura que sí se pudo leer, "
     "la del {date}."
 )
+HEADLINES_UNAVAILABLE = (
+    "No se pudieron leer los titulares de prensa. Las tendencias se muestran sin titulares."
+)
 UNCATEGORIZED = "Tendencias sin categoría: {count}."
 STRUCTURE_CHANGED = "No se pudo medir la cobertura de categorías: {error}."
 EXPORTED = "Se copió la última captura a {path}."

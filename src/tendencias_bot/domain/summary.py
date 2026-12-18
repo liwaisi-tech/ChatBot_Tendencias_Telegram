@@ -33,6 +33,11 @@ def sort_by_volume(trends) -> list[Trend]:
     return sorted(trends, key=lambda item: -1 if item.volume is None else item.volume, reverse=True)
 
 
+def category_trends(trends, category: BotCategory) -> list[Trend]:
+    """Todas las tendencias de una categoría, de mayor a menor volumen."""
+    return sort_by_volume(trend for trend in trends if classify(trend) == category)
+
+
 def build_summary(trends) -> Summary:
     groups = {category: [] for category in (*SHOWN_CATEGORIES, BotCategory.OTHERS)}
     uncategorized = 0

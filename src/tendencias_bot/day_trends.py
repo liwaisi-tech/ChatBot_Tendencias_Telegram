@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS
+from tendencias_bot.domain.headlines import attach_headlines
 from tendencias_bot.domain.trend import Trend
 
 BOGOTA = ZoneInfo("America/Bogota")
@@ -98,11 +99,26 @@ def _last_valid_page(store):
     return None
 
 
+def _rss_trends_of_day(store, data_date):
+    """Tendencias del RSS más reciente legible de ese día, o una lista vacía."""
+    for body, captured_at in store.captures(SOURCE_RSS):
+        if _bogota_date(captured_at) != data_date:
+            continue
+        try:
+            return google_trends.parse_trends_rss(body)
+        except google_trends.StructureChanged:
+            continue
+    logger.warning(textos.HEADLINES_UNAVAILABLE)
+    return []
+
+
 def get_day_trends(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
-    """Tendencias de la página y fecha de su captura, o None si no hay datos utilizables."""
+    """Tendencias de la página (con titulares) y fecha de su captura, o None si no hay datos."""
     fetch_sources(store, open_url, sleep, now)
     result = _last_valid_page(store)
-    if result is not None:
-        uncategorized = sum(1 for trend in result.trends if trend.category_ids is None)
-        logger.info(textos.UNCATEGORIZED.format(count=uncategorized))
-    return result
+    if result is None:
+        return None
+    trends = attach_headlines(list(result.trends), _rss_trends_of_day(store, result.data_date))
+    uncategorized = sum(1 for trend in trends if trend.category_ids is None)
+    logger.info(textos.UNCATEGORIZED.format(count=uncategorized))
+    return DayTrends(tuple(trends), result.data_date)

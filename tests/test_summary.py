@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tendencias_bot.adapters.google_trends import parse_trending_page
 from tendencias_bot.domain.categories import BotCategory
-from tendencias_bot.domain.summary import TOP_SIZE, build_summary
+from tendencias_bot.domain.summary import TOP_SIZE, build_summary, category_trends, sort_by_volume
 from tendencias_bot.domain.trend import Trend
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trends_internal_2026-12-02.html"
@@ -97,3 +97,18 @@ def test_summary_of_the_real_fixture_accounts_for_every_trend():
     assert in_categories + len(summary.others) + summary.uncategorized == len(trends) == 126
     assert all(len(item.top) <= TOP_SIZE for item in summary.categories)
     assert any(item.total > 0 for item in summary.categories)
+
+
+def test_category_trends_returns_every_trend_of_the_category_sorted_by_volume():
+    trends = parse_trending_page(FIXTURE.read_bytes())
+
+    result = category_trends(trends, BotCategory.SPORTS)
+
+    assert len(result) == 68
+    assert result == sort_by_volume(result)
+    volumes = [-1 if item.volume is None else item.volume for item in result]
+    assert volumes == sorted(volumes, reverse=True)
+
+
+def test_category_trends_is_empty_when_the_category_has_no_trends():
+    assert category_trends([trend("gol", 10, SPORTS)], BotCategory.SCIENCE_TECH) == []
