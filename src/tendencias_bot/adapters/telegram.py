@@ -30,6 +30,7 @@ class Update:
     update_id: int
     chat_id: int | None = None
     text: str | None = None
+    date: int | None = None
 
 
 def build_get_me_request(token):
@@ -100,6 +101,8 @@ def parse_update(update):
     message = update.get("message") or {}
     text = message.get("text")
     chat_id = (message.get("chat") or {}).get("id")
+    date = message.get("date")
+    date = date if isinstance(date, int) else None
     if not isinstance(text, str) or chat_id is None:
-        return Update(update["update_id"])
-    return Update(update["update_id"], chat_id, text)
+        return Update(update["update_id"], date=date)
+    return Update(update["update_id"], chat_id, text, date)

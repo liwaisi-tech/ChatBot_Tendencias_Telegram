@@ -72,8 +72,10 @@ class FakeInternet:
         return [json.loads(r.data)["text"] for r in self.sent("sendMessage")]
 
 
-def updates_body(update_id, text="Tendencias de hoy"):
+def updates_body(update_id, text="Tendencias de hoy", date=None):
     message = {"chat": {"id": CHAT_ID}, "text": text}
+    if date is not None:
+        message["date"] = date
     return json.dumps(
         {"ok": True, "result": [{"update_id": update_id, "message": message}]}
     ).encode()

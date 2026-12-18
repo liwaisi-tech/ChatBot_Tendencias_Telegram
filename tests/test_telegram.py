@@ -178,6 +178,16 @@ def test_parse_update_ignores_messages_without_text():
     assert parse_update(raw).text is None
 
 
+def test_parse_update_reads_the_date_of_the_message():
+    data = json.loads(fixture_bytes("telegram_get_updates_doc_2026-12-07.json"))
+    assert parse_update(data["result"][0]).date == 1796644800
+
+
+def test_parse_update_has_no_date_when_the_message_does_not_bring_one():
+    raw = {"update_id": 9, "message": {"chat": {"id": 1}, "text": "hola"}}
+    assert parse_update(raw).date is None
+
+
 @pytest.mark.parametrize(
     "failure",
     [
