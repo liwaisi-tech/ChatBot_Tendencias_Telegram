@@ -12,11 +12,12 @@ Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
 Corre gratis en el computador de una persona (localhost, sin Docker).
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
-**Fase actual: el bot con el resumen funciona en un computador personal (spec 002, implementada). Sigue el detalle de una categoría.**
+**Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). El bot ignora los mensajes que llegan mientras está apagado (spec 003). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**
 
 Fuente de datos (decisión de la spec 001, 2026-12-07: opción B):
 - Opción B, en uso: página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`, con la categoría de Google. No está documentada y puede cambiar. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
-- RSS de Google Trends: trae los titulares de cada tendencia, sin categoría.
+- RSS de Google Trends: trae titulares, sin categoría, y solo de unas 10 tendencias por día. El detalle los usa solo si son del mismo día que la página.
+- Enlace «ver más» del detalle: búsqueda en Google Noticias Colombia armada con el término. La abre la persona; el bot no la consulta.
 - Opción A, respaldo sin probar: secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias. Solo entra si la opción B deja de funcionar.
 
 Fuera de alcance por ahora: cualquier despliegue en un servidor.
