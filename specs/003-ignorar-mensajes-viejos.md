@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aprobada el 2026-12-17.
+Implementada (2026-12-17). Aprobada el 2026-12-17.
 
 ## Problema
 
