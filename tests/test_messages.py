@@ -80,10 +80,10 @@ def test_an_empty_category_says_there_are_no_trends_today():
     assert "🎬 Entretenimiento (0)\nsin tendencias hoy" in message
 
 
-def test_last_line_counts_others_and_explains_how_to_see_them():
+def test_others_line_counts_others_and_explains_how_to_see_them():
     trends = [trend("a", 1), trend("b", 2), Trend("sin", 3, None)]
 
-    last = summary_message(build_summary(trends), TODAY, TODAY).splitlines()[-1]
+    last = summary_message(build_summary(trends), TODAY, TODAY).splitlines()[-3]
 
     assert last == "🗂️ Otros (2). Escribe «ver otras» para verlas."
 
