@@ -234,3 +234,31 @@ def test_when_the_rss_is_unreadable_the_trends_have_no_headlines(store, caplog, 
     assert all(trend.headlines == () for trend in result.trends)
     assert textos.HEADLINES_UNAVAILABLE in [r.getMessage() for r in caplog.records]
     assert len(google.requested) == 2
+
+
+def first_headline_source(result):
+    by_term = {trend.term: trend for trend in result.trends}
+    return by_term["atlético nacional - santa fe"].headlines[0].source
+
+
+def test_a_saved_rss_from_an_earlier_day_gives_no_headlines_to_todays_trends(store, caplog):
+    load(store, FakeGoogle([PAGE], [RSS]), clock_at(2))
+    google = FakeGoogle([PAGE], [too_many_requests()])
+
+    with caplog.at_level(logging.INFO):
+        result = load(store, google, clock_at(3))
+
+    assert result.data_date == date(2026, 12, 3)
+    assert all(trend.headlines == () for trend in result.trends)
+    assert textos.HEADLINES_UNAVAILABLE in [r.getMessage() for r in caplog.records]
+
+
+def test_headlines_come_only_from_the_rss_of_the_day_of_the_trends(store):
+    load(store, FakeGoogle([PAGE], [RSS]), clock_at(2))
+    fresh_rss = RSS.replace(b"AS Colombia", b"Otra Fuente")
+    google = FakeGoogle([BROKEN], [fresh_rss])
+
+    result = load(store, google, clock_at(3))
+
+    assert result.data_date == date(2026, 12, 2)
+    assert first_headline_source(result) == "AS Colombia"
