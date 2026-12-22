@@ -41,7 +41,8 @@ def test_any_other_text_gets_the_summary_with_its_date_line(store):
     text = reply.text
 
     assert reply.keyboard == telegram.categories_keyboard()
-    assert text == messages.summary_message(summary, TODAY, TODAY)
+    notice = textos.NOT_FOUND.format(text="hola, ¿qué hay?")
+    assert text == f"{notice}\n\n{messages.summary_message(summary, TODAY, TODAY)}"
     assert textos.DATE_LINE.format(date=messages.format_date(TODAY)) in text
 
 
