@@ -120,7 +120,13 @@ def test_others_message_lists_them_by_volume_with_the_date():
     lines = others_message(build_summary(trends), TODAY, TODAY).splitlines()
 
     assert lines[0] == "📅 Tendencias del 7 de diciembre de 2026"
-    assert lines[-3:] == ["• mucho (20 mil+)", "• poco (100+)", "• sin"]
+    assert lines[-5:] == [
+        "• mucho (20 mil+)",
+        "• poco (100+)",
+        "• sin",
+        "",
+        textos.TREND_INVITE,
+    ]
 
 
 def test_others_message_has_the_stale_notice_when_data_is_old():
@@ -143,7 +149,7 @@ def test_others_message_never_passes_the_telegram_limit():
     assert len(message) <= TELEGRAM_LIMIT
     shown = message.count("• ")
     assert 0 < shown < 500
-    assert message.endswith(f"…y {500 - shown} más")
+    assert message.endswith(f"…y {500 - shown} más\n\n{textos.TREND_INVITE}")
 
 
 def test_others_message_that_fits_is_not_cut():

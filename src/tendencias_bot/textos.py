@@ -59,6 +59,8 @@ CANCELLED = "Listo 👍"
 DETAIL_INVITE = (
     "👇 ¿Quieres conocer el detalle de una categoría? Toca la que quieras ver, o «Cancelar» si no."
 )
+TREND_INVITE = "✍️ Escribe el nombre de una tendencia para ver de qué se trata."
+NOT_FOUND = "🤔 No encontré «{text}» entre las tendencias de hoy. Este es el resumen:"
 SEE_MORE = "🔎 ver más"
 SEE_MORE_LINK = '  <a href="{url}">{text}</a>'
 HEADLINE_LINE = "  📰 {title} — {source}"

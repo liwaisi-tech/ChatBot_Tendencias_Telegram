@@ -12,7 +12,7 @@ Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
 Corre gratis en el computador de una persona (localhost, sin Docker).
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
-**Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). El bot ignora los mensajes que llegan mientras está apagado (spec 003). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**
+**Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). También se puede pedir una sola tendencia por su nombre (spec 005). El bot ignora los mensajes que llegan mientras está apagado (spec 003). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**
 
 Fuente de datos (decisión de la spec 001, 2026-12-07: opción B):
 - Opción B, en uso: página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`, con la categoría de Google. No está documentada y puede cambiar. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).

@@ -42,6 +42,16 @@ class Reply:
     html: bool = False
 
 
+def _summary_reply(text, day_trends, today):
+    """El resumen; con aviso si el texto no es el botón «Tendencias de hoy»."""
+    summary = build_summary(day_trends.trends)
+    if messages.is_today_button(text):
+        shown = messages.summary_message(summary, day_trends.data_date, today)
+    else:
+        shown = messages.not_found_message(text, summary, day_trends.data_date, today)
+    return Reply(shown, telegram.categories_keyboard())
+
+
 def _day_reply(text, day_trends, today):
     """La respuesta cuando ya hay tendencias del día."""
     if messages.is_see_others(text):
@@ -53,9 +63,11 @@ def _day_reply(text, day_trends, today):
         trends = category_trends(day_trends.trends, category)
         detail = messages.detail_message(category, trends, day_trends.data_date, today)
         return Reply(detail, telegram.remove_keyboard(), html=True)
-    summary = build_summary(day_trends.trends)
-    shown = messages.summary_message(summary, day_trends.data_date, today)
-    return Reply(shown, telegram.categories_keyboard())
+    trend = messages.find_trend(text, day_trends.trends)
+    if trend is not None:
+        detail = messages.trend_detail_message(trend, day_trends.data_date, today)
+        return Reply(detail, telegram.remove_keyboard(), html=True)
+    return _summary_reply(text, day_trends, today)
 
 
 def reply_for(text, store, open_url, sleep, now):

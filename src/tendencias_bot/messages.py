@@ -7,11 +7,12 @@ from datetime import date
 
 from tendencias_bot import textos
 from tendencias_bot.domain.categories import BotCategory
-from tendencias_bot.domain.summary import SHOWN_CATEGORIES, Summary
+from tendencias_bot.domain.summary import SHOWN_CATEGORIES, Summary, sort_by_volume
 from tendencias_bot.domain.trend import Headline, Trend
 
 TELEGRAM_LIMIT = 4096
 DETAIL_SIZE = 10
+NOT_FOUND_TEXT_SIZE = 60
 
 
 def format_volume(volume: int) -> str:
@@ -63,7 +64,7 @@ def others_message(summary: Summary, data_date: date, today: date) -> str:
         body = lines[:shown]
         if shown < len(lines):
             body.append(textos.MORE_TRENDS.format(count=len(lines) - shown))
-        message = "\n".join([header, "", *body])
+        message = "\n".join([header, "", *body, "", textos.TREND_INVITE])
         if len(message) <= TELEGRAM_LIMIT:
             return message
     return header
@@ -87,6 +88,10 @@ def _plain(text: str) -> str:
 
 def is_see_others(text: str) -> bool:
     return _plain(text) == textos.SEE_OTHERS
+
+
+def is_today_button(text: str) -> bool:
+    return _plain(text) == _plain(textos.TODAY_BUTTON)
 
 
 def is_cancel(text: str) -> bool:
@@ -146,3 +151,23 @@ def detail_message(category: BotCategory, trends: list[Trend], data_date: date, 
         if len(message) <= TELEGRAM_LIMIT:
             return message
     return "\n".join(head)
+
+
+def find_trend(text: str, trends) -> Trend | None:
+    """La tendencia cuyo nombre normalizado es igual al texto; si hay varias, la de más volumen."""
+    wanted = _plain(text)
+    matches = [trend for trend in trends if _plain(trend.term) == wanted]
+    return sort_by_volume(matches)[0] if matches else None
+
+
+def trend_detail_message(trend: Trend, data_date: date, today: date) -> str:
+    header = [html.escape(line) for line in header_lines(data_date, today)]
+    return "\n".join([*header, "", *_trend_block(trend)])
+
+
+def not_found_message(text: str, summary: Summary, data_date: date, today: date) -> str:
+    shown = text.strip()
+    if len(shown) > NOT_FOUND_TEXT_SIZE:
+        shown = shown[:NOT_FOUND_TEXT_SIZE] + "…"
+    notice = textos.NOT_FOUND.format(text=shown)
+    return f"{notice}\n\n{summary_message(summary, data_date, today)}"
