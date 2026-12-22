@@ -147,9 +147,14 @@ def test_c5_a_trend_named_like_see_others_still_gets_the_list():
 
 
 def test_c5_a_trend_named_cancel_still_says_done(store):
-    reply = bot.reply_for("cancelar", store, FakeInternet({}), no_sleep, at_day())
+    """«cancelar» se resuelve antes de leer las tendencias: ninguna puede ganarle."""
+    internet = FakeInternet({})
+
+    reply = bot.reply_for("cancelar", store, internet, no_sleep, at_day())
 
     assert reply.text == textos.CANCELLED
+    assert reply.keyboard == telegram.remove_keyboard()
+    assert internet.google_requests == []
 
 
 def test_c5_a_category_name_beats_a_trend_with_that_name():
