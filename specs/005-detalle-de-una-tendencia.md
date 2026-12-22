@@ -56,7 +56,7 @@ La persona escribe `hola`:
 
 ## Criterios de aceptación
 
-"Nombre normalizado" es el texto en minúsculas, sin tildes y sin espacios ni emojis al inicio o al final: la misma regla que usan los nombres de categoría (spec 004).
+"Nombre normalizado" es el texto en minúsculas, sin tildes, sin espacios al inicio o al final y sin emojis ni símbolos al inicio: la misma regla que usan los nombres de categoría (spec 004). Un emoji al final no se quita: «manifestación 🔥» no coincide.
 Una tendencia "coincide" cuando su término normalizado es igual al texto normalizado.
 
 ### C1: Invitación en «ver otras»
