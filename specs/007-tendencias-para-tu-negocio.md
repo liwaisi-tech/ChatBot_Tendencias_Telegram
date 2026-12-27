@@ -2,7 +2,7 @@
 
 ## Estado
 
-Borrador
+Aprobada
 
 ## Problema
 
@@ -20,7 +20,7 @@ El texto para pegar en el chat de IA es la especificación 008.
 - Guardar el negocio de la persona fuera de `.env`.
 - Detectar tragedias o crímenes con código.
 - Cambiar el negocio desde Telegram: se cambia en `.env` y se vuelve a arrancar el bot.
-- Mostrar titulares o enlaces «ver más» en las ideas.
+- Mostrar titulares o enlaces «ver más» en las ideas, salvo el titular dentro del texto para pegar (especificación 008).
 
 ## Ejemplo de respuesta
 

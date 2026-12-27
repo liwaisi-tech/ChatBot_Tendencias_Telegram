@@ -2,7 +2,7 @@
 
 ## Estado
 
-Borrador
+Aprobada
 
 ## Problema
 
@@ -178,11 +178,14 @@ Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del �
 
 ## Preguntas abiertas
 
-- La responsable revisa a mano, en un navegador, que Google Noticias abra la edición de cada país:
-  - `https://news.google.com/search?q=futbol&hl=es-419&gl=CO&ceid=CO:es-419`
-  - `https://news.google.com/search?q=futbol&hl=es-419&gl=PE&ceid=PE:es-419`
-  - `https://news.google.com/search?q=futbol&hl=es-419&gl=CL&ceid=CL:es-419`
-  - `https://news.google.com/search?q=futbol&hl=es-419&gl=VE&ceid=VE:es-419`
-  - `https://news.google.com/search?q=futbol&hl=es-419&gl=AR&ceid=AR:es-419`
+Ninguna.
 
-  Si alguno no abre la edición del país, se decide qué hacer con su enlace «ver más» antes de aprobar.
+El 2026-12-26 la responsable revisó a mano, en un navegador, que Google Noticias abre la edición de cada país:
+
+- `https://news.google.com/search?q=futbol&hl=es-419&gl=CO&ceid=CO:es-419`
+- `https://news.google.com/search?q=futbol&hl=es-419&gl=PE&ceid=PE:es-419`
+- `https://news.google.com/search?q=futbol&hl=es-419&gl=CL&ceid=CL:es-419`
+- `https://news.google.com/search?q=futbol&hl=es-419&gl=VE&ceid=VE:es-419`
+- `https://news.google.com/search?q=futbol&hl=es-419&gl=AR&ceid=AR:es-419`
+
+Los 5 enlaces abren la edición del país.
