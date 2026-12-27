@@ -82,14 +82,14 @@ def test_first_run_saves_both_sources_internal_first_then_rss(store):
         google_trends.build_rss_request("CO").full_url,
     ]
     assert result == {SOURCE_INTERNAL: b"internal body", SOURCE_RSS: b"rss body"}
-    assert store.latest(SOURCE_INTERNAL)[0] == b"internal body"
-    assert store.latest(SOURCE_RSS)[0] == b"rss body"
+    assert store.latest(SOURCE_INTERNAL, "CO")[0] == b"internal body"
+    assert store.latest(SOURCE_RSS, "CO")[0] == b"rss body"
 
 
 def test_captured_at_uses_colombia_time(store):
     capture(store, FakeGoogle([b"i"], [b"r"]), clock_at(2026, 12, 2, hour=9))
 
-    assert store.latest(SOURCE_INTERNAL)[1].endswith("-05:00")
+    assert store.latest(SOURCE_INTERNAL, "CO")[1].endswith("-05:00")
 
 
 def test_second_run_the_same_day_makes_no_requests_and_logs_two_queries(store, caplog):
@@ -148,7 +148,7 @@ def test_429_on_internal_is_not_retried_and_rss_is_still_downloaded(store):
     ]
     assert result[SOURCE_RSS] == b"rss body"
     assert result[SOURCE_INTERNAL] is None
-    assert store.queried_today(SOURCE_INTERNAL, "2026-12-02") is True
+    assert store.queried_today(SOURCE_INTERNAL, "2026-12-02", "CO") is True
 
 
 def test_a_failed_source_is_not_queried_again_the_same_day(store):
@@ -225,8 +225,8 @@ def test_a_500_then_429_is_logged_as_two_real_requests(store):
 def test_a_successful_capture_leaves_the_body_and_the_query_log_together(store, tmp_path):
     capture(store, FakeGoogle([b"internal body"], [b"rss body"]), clock_at(2026, 12, 2))
 
-    assert store.latest(SOURCE_INTERNAL)[0] == b"internal body"
-    assert store.latest(SOURCE_RSS)[0] == b"rss body"
+    assert store.latest(SOURCE_INTERNAL, "CO")[0] == b"internal body"
+    assert store.latest(SOURCE_RSS, "CO")[0] == b"rss body"
     assert logged_outcomes(tmp_path) == [(SOURCE_INTERNAL, "ok"), (SOURCE_RSS, "ok")]
     assert store.day_totals("2026-12-02") == (2, 2)
 

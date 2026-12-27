@@ -50,11 +50,11 @@ def run_capture(store, country, open_url=urllib.request.urlopen, sleep=time.slee
     return bodies
 
 
-def export_fixtures(store):
-    """Copia la última captura de cada fuente a tests/fixtures/."""
+def export_fixtures(store, country):
+    """Copia la última captura de cada fuente, del país configurado, a tests/fixtures/."""
     for source in (SOURCE_INTERNAL, SOURCE_RSS):
         try:
-            path = store.export_fixture(source, FIXTURES_DIR)
+            path = store.export_fixture(source, FIXTURES_DIR, country)
         except LookupError:
             print(textos.NOTHING_TO_EXPORT.format(source=textos.SOURCE_NAMES[source]))
         else:
@@ -75,7 +75,7 @@ def main():
     store = CaptureStore(DB_PATH)
     try:
         if arguments.exportar:
-            export_fixtures(store)
+            export_fixtures(store, country)
         else:
             run_capture(store, country)
     finally:
