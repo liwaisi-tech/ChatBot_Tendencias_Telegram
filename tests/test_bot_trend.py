@@ -37,7 +37,7 @@ def chat(*texts):
 
 
 def reply_to(text, store, day=2):
-    return bot.reply_for(text, store, FakeInternet({}), no_sleep, at_day(day))
+    return bot.reply_for(text, store, "CO", FakeInternet({}), no_sleep, at_day(day))
 
 
 def term_block(term):
@@ -150,7 +150,7 @@ def test_c5_a_trend_named_cancel_still_says_done(store):
     """«cancelar» se resuelve antes de leer las tendencias: ninguna puede ganarle."""
     internet = FakeInternet({})
 
-    reply = bot.reply_for("cancelar", store, internet, no_sleep, at_day())
+    reply = bot.reply_for("cancelar", store, "CO", internet, no_sleep, at_day())
 
     assert reply.text == textos.CANCELLED
     assert reply.keyboard == telegram.remove_keyboard()
@@ -223,8 +223,8 @@ def test_c9_old_data_adds_the_stale_notice_to_the_detail_and_the_not_found(store
     reply_to("locutor", store, day=2)
     broken = FakeInternet({}, internal=[b"<html>sin datos</html>"])
 
-    detail = bot.reply_for("locutor", store, broken, no_sleep, at_day(3))
-    missing = bot.reply_for("hola", store, broken, no_sleep, at_day(3))
+    detail = bot.reply_for("locutor", store, "CO", broken, no_sleep, at_day(3))
+    missing = bot.reply_for("hola", store, "CO", broken, no_sleep, at_day(3))
 
     notice = textos.STALE_NOTICE.format(date="2 de diciembre de 2026")
     assert detail.text.splitlines()[0] == notice

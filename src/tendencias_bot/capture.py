@@ -2,6 +2,7 @@
 
 import argparse
 import logging
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 from tendencias_bot import textos
 from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.capture_store import SOURCE_INTERNAL, SOURCE_RSS, CaptureStore
+from tendencias_bot.config import UnsupportedCountry, load_country
 from tendencias_bot.day_trends import fetch_sources
 from tendencias_bot.domain.categories import measure_coverage
 
@@ -38,9 +40,9 @@ def _log_coverage(body, day):
     )
 
 
-def run_capture(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
+def run_capture(store, country, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
     """Captura la página de tendencias y luego el RSS. Devuelve el cuerpo de cada fuente."""
-    day, bodies = fetch_sources(store, open_url, sleep, now)
+    day, bodies = fetch_sources(store, country, open_url, sleep, now)
     if bodies[SOURCE_INTERNAL] is not None:
         _log_coverage(bodies[SOURCE_INTERNAL], day)
     queries, requests = store.day_totals(day)
@@ -64,13 +66,18 @@ def main():
     parser.add_argument("--exportar", action="store_true", help=textos.EXPORT_HELP)
     arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    try:
+        country = load_country()
+    except UnsupportedCountry as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     store = CaptureStore(DB_PATH)
     try:
         if arguments.exportar:
             export_fixtures(store)
         else:
-            run_capture(store)
+            run_capture(store, country)
     finally:
         store.close()
 

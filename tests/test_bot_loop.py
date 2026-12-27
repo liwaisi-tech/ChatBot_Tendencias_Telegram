@@ -41,7 +41,10 @@ def test_the_first_message_of_the_day_queries_google_twice_and_the_next_none(sto
     )
 
     start(internet, store, max_updates=1)
-    assert internet.google_requests == [google_trends.INTERNAL_URL, google_trends.RSS_URL]
+    assert internet.google_requests == [
+        google_trends.build_internal_request("CO").full_url,
+        google_trends.build_rss_request("CO").full_url,
+    ]
     internet.telegram["getMe"] = [GET_ME]
     internet.telegram["getUpdates"] = [updates_body(2)]
     start(internet, store, max_updates=1)
@@ -183,7 +186,7 @@ def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(st
     waits = []
 
     with caplog.at_level(logging.DEBUG):
-        bot.run_bot(TOKEN, store, internet, waits.append, at_day(), max_updates=1)
+        bot.run_bot(TOKEN, store, "CO", internet, waits.append, at_day(), max_updates=1)
 
     assert len(internet.sent("sendMessage")) == 1
     assert any(record.levelno >= logging.WARNING for record in caplog.records)

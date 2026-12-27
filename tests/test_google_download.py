@@ -3,7 +3,6 @@ import urllib.error
 
 import pytest
 
-from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.google_trends import (
     DownloadFailed,
     RateLimited,

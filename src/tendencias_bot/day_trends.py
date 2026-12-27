@@ -62,17 +62,17 @@ def _failed(store, source, day, outcome, requests, message):
     return _saved_body(store, source)
 
 
-def fetch_sources(store, open_url, sleep, now):
+def fetch_sources(store, country, open_url, sleep, now):
     """Consulta página y RSS (una vez por día) y devuelve (día, cuerpo de cada fuente)."""
     moment = (now or (lambda: datetime.now(BOGOTA)))().astimezone(BOGOTA)
     day = moment.date().isoformat()
     captured_at = moment.isoformat()
     internal = _capture_source(
-        store, SOURCE_INTERNAL, google_trends.build_internal_request(),
+        store, SOURCE_INTERNAL, google_trends.build_internal_request(country),
         day, captured_at, open_url, sleep,
     )  # fmt: skip
     rss = _capture_source(
-        store, SOURCE_RSS, google_trends.build_rss_request(),
+        store, SOURCE_RSS, google_trends.build_rss_request(country),
         day, captured_at, open_url, sleep,
     )  # fmt: skip
     return day, {SOURCE_INTERNAL: internal, SOURCE_RSS: rss}
@@ -112,9 +112,9 @@ def _rss_trends_of_day(store, data_date):
     return []
 
 
-def get_day_trends(store, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
+def get_day_trends(store, country, open_url=urllib.request.urlopen, sleep=time.sleep, now=None):
     """Tendencias de la página (con titulares) y fecha de su captura, o None si no hay datos."""
-    fetch_sources(store, open_url, sleep, now)
+    fetch_sources(store, country, open_url, sleep, now)
     result = _last_valid_page(store)
     if result is None:
         return None

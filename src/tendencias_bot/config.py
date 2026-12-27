@@ -9,6 +9,9 @@ from tendencias_bot import textos
 
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 TOKEN_KEY = "TELEGRAM_BOT_TOKEN"
+COUNTRY_KEY = "PAIS"
+DEFAULT_COUNTRY = "CO"
+SUPPORTED_COUNTRIES = tuple(textos.COUNTRY_NAMES)
 
 
 class MissingToken(Exception):
@@ -22,6 +25,28 @@ def load_token(path=ENV_PATH):
         if key.strip().removeprefix("export").strip() == TOKEN_KEY and _clean(value):
             return _clean(value)
     raise MissingToken(problem)
+
+
+class UnsupportedCountry(Exception):
+    """PAIS no es uno de los países admitidos."""
+
+
+def load_country(path=ENV_PATH):
+    """Código de país de PAIS; Colombia si falta o está vacío."""
+    text, _ = _read_text(path)
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip().removeprefix("export").strip() == COUNTRY_KEY and _clean(value):
+            return _validated(_clean(value))
+    return DEFAULT_COUNTRY
+
+
+def _validated(value):
+    country = value.upper()
+    if country not in SUPPORTED_COUNTRIES:
+        names = ", ".join(f"{code} {name}" for code, name in textos.COUNTRY_NAMES.items())
+        raise UnsupportedCountry(textos.UNSUPPORTED_COUNTRY.format(value=value, countries=names))
+    return country
 
 
 def _read_text(path):

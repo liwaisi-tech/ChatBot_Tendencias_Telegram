@@ -42,8 +42,8 @@ class FakeInternet:
     def __init__(self, telegram, internal=(PAGE,), rss=(RSS,)):
         self.telegram = {method: list(steps) for method, steps in telegram.items()}
         self.google = {
-            google_trends.INTERNAL_URL: list(internal),
-            google_trends.RSS_URL: list(rss),
+            google_trends.build_internal_request("CO").full_url: list(internal),
+            google_trends.build_rss_request("CO").full_url: list(rss),
         }
         self.telegram_requests = []
         self.google_requests = []
@@ -102,7 +102,7 @@ def no_sleep(seconds):
 
 
 def start(internet, store, max_updates, now=None):
-    bot.run_bot(TOKEN, store, internet, no_sleep, now or at_day(), max_updates=max_updates)
+    bot.run_bot(TOKEN, store, "CO", internet, no_sleep, now or at_day(), max_updates=max_updates)
 
 
 def trends_of_the_day():

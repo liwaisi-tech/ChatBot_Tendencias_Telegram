@@ -93,6 +93,19 @@ CATEGORY_NAMES = {
     "science_tech": ("🔬", "Ciencia y tecnología"),
 }
 
+COUNTRY_NAMES = {
+    "CO": "Colombia",
+    "PE": "Perú",
+    "CL": "Chile",
+    "VE": "Venezuela",
+    "AR": "Argentina",
+}
+UNSUPPORTED_COUNTRY = (
+    "El país que escribiste en PAIS (archivo .env) no está en la lista: «{value}». "
+    "Los valores admitidos son: {countries}. "
+    "Escribe solo el código de dos letras, por ejemplo PAIS=PE."
+)
+
 MISSING_TOKEN = (
     "No encontré el token de Telegram. Crea el archivo .env copiando .env.example "
     "y pega en TELEGRAM_BOT_TOKEN el token que te dio BotFather."
