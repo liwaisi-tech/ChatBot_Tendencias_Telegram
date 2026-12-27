@@ -59,6 +59,15 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 - **Entonces** recibe las ideas para su negocio y no el detalle de esa tendencia (spec 005).
 - **Y** un texto que contiene «ideas» dentro de una frase («dame ideas») no es el comando: sigue las reglas de la spec 005.
 
+### C1c: `RUBRO` demasiado largo
+
+- **Dado** un `RUBRO` de más de 200 caracteres, después de limpiarlo como en C1
+- **Cuando** se arranca el bot
+- **Entonces** el bot se detiene antes de llamar a Telegram y a Google.
+- **Y** muestra en la consola un mensaje en español con el límite de 200 caracteres y un ejemplo: `RUBRO=panadería en Bogotá`.
+- **Y** el mensaje no muestra el token ni el valor de `RUBRO`.
+- **Y** con un `RUBRO` de exactamente 200 caracteres el bot arranca sin error.
+
 ### C2: Política fuera
 
 - **Dado** tendencias con el número 14 o el 10 de Google, incluidas las que traen otro número además (por ejemplo `(10, 14)` o `(4, 10)`), y tendencias sin categoría
@@ -130,6 +139,7 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 - La elección de las ideas es código determinista del dominio (`domain/`), sin red, y reutiliza `classify` y `sort_by_volume`.
 - Los textos viven en `textos.py`.
 - El límite de 5 es fijo (decidido el 2026-12-22): mantiene corto el mensaje y estable la prueba de C3.
+- El límite de 200 caracteres de `RUBRO` (decidido el 2026-12-26) asegura que el mensaje de «ideas» con el texto para pegar de la especificación 008 nunca pase el límite de Telegram, ni siquiera con una sola tendencia.
 
 ## Restricciones de implementación
 
