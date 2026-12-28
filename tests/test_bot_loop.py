@@ -70,7 +70,7 @@ def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_t
                for r in internet.sent("getUpdates")[:3]]  # fmt: skip
     assert [q["limit"] for q in queries] == [["1"], ["1"], ["1"]]
     assert [q["offset"][0] for q in queries][1:] == ["11", "12"]
-    assert internet.sent_texts()[0] == messages.start_message()
+    assert internet.sent_texts()[0] == messages.start_message("CO")
 
 
 def test_the_reply_goes_to_the_chat_that_wrote(store):

@@ -84,7 +84,7 @@ def test_other_texts_are_not_cancel(text):
 
 
 def test_summary_ends_with_the_detail_invitation():
-    message = summary_message(build_summary([Trend("a", 1, (17,))]), DAY, DAY)
+    message = summary_message(build_summary([Trend("a", 1, (17,))]), DAY, DAY, "CO")
 
     assert message.splitlines()[-1] == textos.DETAIL_INVITE
     assert message.splitlines()[-2] == ""
@@ -93,10 +93,10 @@ def test_summary_ends_with_the_detail_invitation():
 def test_real_sports_detail_shows_ten_trends_and_how_many_are_left():
     trends = category_trends(real_trends(), SPORTS)
 
-    lines = detail_message(SPORTS, trends, DAY, DAY).splitlines()
+    lines = detail_message(SPORTS, trends, DAY, DAY, "CO").splitlines()
 
     assert len(trends) == 68
-    assert lines[0] == "📅 Tendencias del 2 de diciembre de 2026"
+    assert lines[0] == "📅 Tendencias de Colombia del 2 de diciembre de 2026"
     assert lines[2] == "⚽ Deportes (68)"
     assert sum(line.startswith("• ") for line in lines) == 10
     assert lines[3] == "• barcelona - atlético madrid (200 mil+)"
@@ -106,7 +106,7 @@ def test_real_sports_detail_shows_ten_trends_and_how_many_are_left():
 def test_first_headline_is_shown_with_its_source():
     trends = [x for x in category_trends(real_trends(), SPORTS) if x.term.startswith("atlético n")]
 
-    lines = detail_message(SPORTS, trends, DAY, DAY).splitlines()
+    lines = detail_message(SPORTS, trends, DAY, DAY, "CO").splitlines()
 
     start = lines.index("• atlético nacional - santa fe (2 mil+)")
     assert lines[start + 1].startswith("  📰 Nacional - Santa Fe: fecha, horario")
@@ -116,14 +116,14 @@ def test_first_headline_is_shown_with_its_source():
 
 
 def test_a_trend_without_headlines_has_no_headline_line():
-    message = detail_message(SPORTS, sports(1), DAY, DAY)
+    message = detail_message(SPORTS, sports(1), DAY, DAY, "CO")
 
     assert "📰" not in message
     assert "• gol 0000 (1 mil+)\n  <a href=" in message
 
 
 def test_three_trends_are_all_shown_without_the_remainder():
-    message = detail_message(SPORTS, sports(3), DAY, DAY)
+    message = detail_message(SPORTS, sports(3), DAY, DAY, "CO")
 
     assert message.count("• ") == 3
     assert "⚽ Deportes (3)" in message
@@ -131,7 +131,7 @@ def test_three_trends_are_all_shown_without_the_remainder():
 
 
 def test_an_empty_category_says_there_are_no_trends_today():
-    message = detail_message(BotCategory.ENTERTAINMENT, [], DAY, DAY)
+    message = detail_message(BotCategory.ENTERTAINMENT, [], DAY, DAY, "CO")
 
     assert "🎬 Entretenimiento (0)\nsin tendencias hoy" in message
     assert "<a href" not in message
@@ -165,7 +165,7 @@ def test_headline_line_escapes_html():
 
 
 def test_news_url_encodes_the_term():
-    assert news_url("año nuevo") == (
+    assert news_url("año nuevo", "CO") == (
         "https://news.google.com/search?q=a%C3%B1o+nuevo&hl=es-419&gl=CO&ceid=CO:es-419"
     )
 
@@ -173,15 +173,15 @@ def test_news_url_encodes_the_term():
 def test_the_link_opens_the_encoded_search_of_the_term():
     trends = [Trend("año nuevo", 1000, (17,))]
 
-    message = detail_message(SPORTS, trends, DAY, DAY)
+    message = detail_message(SPORTS, trends, DAY, DAY, "CO")
 
-    assert f'  <a href="{html.escape(news_url("año nuevo"))}">🔎 ver más</a>' in message
+    assert f'  <a href="{html.escape(news_url("año nuevo", "CO"))}">🔎 ver más</a>' in message
 
 
 def test_terms_with_html_characters_are_escaped():
     trends = [Trend('<b>"a" & b>', 1000, (17,))]
 
-    message = detail_message(SPORTS, trends, DAY, DAY)
+    message = detail_message(SPORTS, trends, DAY, DAY, "CO")
 
     assert "<b>" not in message
     assert "• &lt;b&gt;&quot;a&quot; &amp; b&gt; (1 mil+)" in message
@@ -189,15 +189,15 @@ def test_terms_with_html_characters_are_escaped():
 
 
 def test_the_detail_has_the_stale_notice_when_data_is_old():
-    message = detail_message(SPORTS, sports(1), YESTERDAY, DAY)
+    message = detail_message(SPORTS, sports(1), YESTERDAY, DAY, "CO")
     lines = message.splitlines()
 
     assert lines[0].startswith("⚠️ Google no pudo entregar las tendencias de hoy.")
-    assert lines[1] == "📅 Tendencias del 1 de diciembre de 2026"
+    assert lines[1] == "📅 Tendencias de Colombia del 1 de diciembre de 2026"
 
 
 def test_the_detail_has_no_notice_when_data_is_from_today():
-    assert "⚠️" not in detail_message(SPORTS, sports(1), DAY, DAY)
+    assert "⚠️" not in detail_message(SPORTS, sports(1), DAY, DAY, "CO")
 
 
 def test_the_detail_never_passes_the_telegram_limit():
@@ -205,7 +205,7 @@ def test_the_detail_never_passes_the_telegram_limit():
     headline = Headline(long_title, "Fuente", "u")
     trends = sports(10, "término " + "x" * 120, (headline,))
 
-    message = detail_message(SPORTS, trends, DAY, DAY)
+    message = detail_message(SPORTS, trends, DAY, DAY, "CO")
 
     shown = message.count("• ")
     assert len(message) <= TELEGRAM_LIMIT
@@ -217,7 +217,7 @@ def test_the_remainder_counts_trends_cut_by_size_and_by_the_limit_of_ten():
     headline = Headline("titular larguísimo " * 20, "Fuente", "u")
     trends = sports(40, "término " + "x" * 120, (headline,))
 
-    message = detail_message(SPORTS, trends, DAY, DAY)
+    message = detail_message(SPORTS, trends, DAY, DAY, "CO")
 
     assert len(message) <= TELEGRAM_LIMIT
     assert message.endswith(f"…y {40 - message.count('• ')} más")

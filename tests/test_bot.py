@@ -18,7 +18,7 @@ def test_start_gets_the_greeting_with_the_keyboard(store):
 
     reply = bot.reply_for("/start", store, "CO", internet, no_sleep, at_day())
 
-    assert reply == bot.Reply(messages.start_message(), telegram.today_keyboard())
+    assert reply == bot.Reply(messages.start_message("CO"), telegram.today_keyboard())
     assert internet.google_requests == []
 
 
@@ -28,7 +28,7 @@ def test_see_others_gets_the_list_of_other_topics(store):
 
     reply = bot.reply_for("VER OTRAS ", store, "CO", internet, no_sleep, at_day())
 
-    assert reply.text == messages.others_message(summary, TODAY, TODAY)
+    assert reply.text == messages.others_message(summary, TODAY, TODAY, "CO")
     assert reply.keyboard == telegram.remove_keyboard()
     assert reply.html is False
 
@@ -42,8 +42,8 @@ def test_any_other_text_gets_the_summary_with_its_date_line(store):
 
     assert reply.keyboard == telegram.categories_keyboard()
     notice = textos.NOT_FOUND.format(text="hola, ¿qué hay?")
-    assert text == f"{notice}\n\n{messages.summary_message(summary, TODAY, TODAY)}"
-    assert textos.DATE_LINE.format(date=messages.format_date(TODAY)) in text
+    assert text == f"{notice}\n\n{messages.summary_message(summary, TODAY, TODAY, 'CO')}"
+    assert textos.DATE_LINE.format(country="Colombia", date=messages.format_date(TODAY)) in text
 
 
 def test_an_old_capture_is_shown_with_the_stale_notice(store):

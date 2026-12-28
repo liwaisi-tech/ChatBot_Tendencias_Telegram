@@ -42,14 +42,14 @@ def reply_to(text, store, day=2):
 
 def term_block(term):
     trend = next(item for item in trends_of_the_day() if item.term == term)
-    return "\n".join(messages.trend_detail_message(trend, TODAY, TODAY).splitlines()[2:])
+    return "\n".join(messages.trend_detail_message(trend, TODAY, TODAY, "CO").splitlines()[2:])
 
 
 @pytest.mark.parametrize("text", ["locutor", "Locutor", "LOCUTOR", "  locutor  ", "🔎 locutor"])
 def test_c2_a_trend_name_gets_its_detail(store, text):
     reply = reply_to(text, store)
 
-    assert reply.text.splitlines()[0] == "📅 Tendencias del 2 de diciembre de 2026"
+    assert reply.text.splitlines()[0] == "📅 Tendencias de Colombia del 2 de diciembre de 2026"
     assert reply.text.splitlines()[2] == "• locutor (10 mil+)"
     assert "news.google.com/search?q=locutor" in reply.text
     assert "• " not in reply.text.split("• locutor", 1)[1]
@@ -76,7 +76,10 @@ def test_c2_a_name_inside_a_phrase_does_not_match(store):
 def test_c3_the_detail_has_the_date_a_blank_line_and_one_block(store):
     reply = reply_to("locutor", store)
 
-    assert reply.text.splitlines()[:2] == ["📅 Tendencias del 2 de diciembre de 2026", ""]
+    assert reply.text.splitlines()[:2] == [
+        "📅 Tendencias de Colombia del 2 de diciembre de 2026",
+        "",
+    ]
     assert reply.text.splitlines()[2:] == term_block("locutor").splitlines()
     assert reply.html is True
 
@@ -85,7 +88,7 @@ def test_c3_the_detail_shows_the_headline_and_the_link():
     headline = Headline("Titular | Fuente", "Fuente", "https://x.test/a")
     trend = Trend("tema", 2000, (5,), (headline,))
 
-    lines = messages.trend_detail_message(trend, TODAY, TODAY).splitlines()
+    lines = messages.trend_detail_message(trend, TODAY, TODAY, "CO").splitlines()
 
     assert lines[2:] == [
         "• tema (2 mil+)",
@@ -96,7 +99,7 @@ def test_c3_the_detail_shows_the_headline_and_the_link():
 
 
 def test_c3_a_trend_without_headline_shows_only_term_and_link():
-    lines = messages.trend_detail_message(Trend("tema", 100, (5,)), TODAY, TODAY).splitlines()
+    lines = messages.trend_detail_message(Trend("tema", 100, (5,)), TODAY, TODAY, "CO").splitlines()
 
     assert len(lines) == 4
     assert lines[2] == "• tema (100+)"
@@ -106,7 +109,7 @@ def test_c3_a_trend_without_headline_shows_only_term_and_link():
 def test_c3_special_characters_do_not_break_the_format():
     trend = Trend('a<b>&"c"', 100, (5,))
 
-    text = messages.trend_detail_message(trend, TODAY, TODAY)
+    text = messages.trend_detail_message(trend, TODAY, TODAY, "CO")
 
     assert "• a&lt;b&gt;&amp;&quot;c&quot; (100+)" in text
     assert "<b>" not in text
@@ -135,7 +138,7 @@ def day_with(term):
 def test_c1_others_without_others_has_no_invite():
     summary = build_summary([Trend("n", 1, (14,))])
 
-    assert textos.TREND_INVITE not in messages.others_message(summary, TODAY, TODAY)
+    assert textos.TREND_INVITE not in messages.others_message(summary, TODAY, TODAY, "CO")
 
 
 def test_c5_a_trend_named_like_see_others_still_gets_the_list():
@@ -143,7 +146,7 @@ def test_c5_a_trend_named_like_see_others_still_gets_the_list():
 
     reply = bot._day_reply("ver otras", day, TODAY)
 
-    assert reply.text == messages.others_message(build_summary(day.trends), TODAY, TODAY)
+    assert reply.text == messages.others_message(build_summary(day.trends), TODAY, TODAY, "CO")
 
 
 def test_c5_a_trend_named_cancel_still_says_done(store):
@@ -173,7 +176,7 @@ def test_c6_an_unknown_text_gets_the_notice_and_the_summary(store):
     reply = reply_to("hola", store)
     summary = build_summary(trends_of_the_day())
     expected = textos.NOT_FOUND.format(text="hola") + "\n\n"
-    expected += messages.summary_message(summary, TODAY, TODAY)
+    expected += messages.summary_message(summary, TODAY, TODAY, "CO")
 
     assert reply.text == expected
     assert reply.text.startswith("🤔 No encontré «hola» entre las tendencias de hoy.")
@@ -185,7 +188,7 @@ def test_c6_a_long_text_is_cut_at_60_characters():
     summary = build_summary([Trend("tema", 1, (5,))])
     text = "x" * 61
 
-    message = messages.not_found_message(text, summary, TODAY, TODAY)
+    message = messages.not_found_message(text, summary, TODAY, TODAY, "CO")
 
     assert message.splitlines()[0].startswith(f"🤔 No encontré «{'x' * 60}…»")
     assert "x" * 61 not in message
@@ -194,7 +197,7 @@ def test_c6_a_long_text_is_cut_at_60_characters():
 def test_c6_a_text_of_60_characters_is_not_cut():
     summary = build_summary([Trend("tema", 1, (5,))])
 
-    message = messages.not_found_message("x" * 60, summary, TODAY, TODAY)
+    message = messages.not_found_message("x" * 60, summary, TODAY, TODAY, "CO")
 
     assert f"«{'x' * 60}»" in message
 
@@ -209,7 +212,7 @@ def test_c7_the_today_button_gets_the_plain_summary(store):
     reply = reply_to(textos.TODAY_BUTTON, store)
     summary = build_summary(trends_of_the_day())
 
-    assert reply.text == messages.summary_message(summary, TODAY, TODAY)
+    assert reply.text == messages.summary_message(summary, TODAY, TODAY, "CO")
     assert reply.keyboard == telegram.categories_keyboard()
 
 
