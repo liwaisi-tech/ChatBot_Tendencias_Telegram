@@ -26,7 +26,10 @@ def test_c12_each_date_shows_inside_its_notice_with_a_maximum_of_three():
 
 
 def test_c12_the_notice_includes_the_first_and_the_last_day():
-    notice = [UpcomingDate(date(2027, 3, 1), "Fecha", (), 21), UpcomingDate(date(2027, 3, 2), "Otra", (), 21)]
+    notice = [
+        UpcomingDate(date(2027, 3, 1), "Fecha", (), 21),
+        UpcomingDate(date(2027, 3, 2), "Otra", (), 21),
+    ]
 
     assert [d.name for d in pick_dates(notice, "CO", date(2027, 3, 1))] == ["Fecha", "Otra"]
     assert [d.name for d in pick_dates(notice, "CO", date(2027, 2, 8))] == ["Fecha", "Otra"]
