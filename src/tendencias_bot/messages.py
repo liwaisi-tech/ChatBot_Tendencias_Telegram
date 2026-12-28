@@ -109,14 +109,14 @@ def _dates_section(dates: list[UpcomingDate], today: date) -> list[str]:
     return [textos.DATES_TITLE, *(lines or [textos.NO_DATES])]
 
 
-def _trends_section(trends: list[Trend]) -> list[str]:
+def _trends_section(trends: list[Trend], empty: str) -> list[str]:
     lines = [
         textos.IDEAS_LINE.format(
             number=number, emoji=_idea_emoji(trend), trend=_term_with_volume(trend)
         )
         for number, trend in enumerate(trends, start=1)
     ]
-    return [textos.TRENDS_TITLE, *(lines or [textos.NO_IDEAS])]
+    return [textos.TRENDS_TITLE, *(lines or [empty])]
 
 
 def ideas_message(
@@ -133,7 +133,19 @@ def ideas_message(
         "",
         *_dates_section(dates, today),
         "",
-        *_trends_section(trends),
+        *_trends_section(trends, textos.NO_IDEAS),
+    ]
+    return "\n".join(lines)
+
+
+def ideas_without_data_message(dates: list[UpcomingDate], business: str, today: date) -> str:
+    lines = [
+        textos.BUSINESS_LINE.format(business=business),
+        "",
+        *_dates_section(dates, today),
+        "",
+        textos.TRENDS_TITLE,
+        textos.NO_DATA,
     ]
     return "\n".join(lines)
 
