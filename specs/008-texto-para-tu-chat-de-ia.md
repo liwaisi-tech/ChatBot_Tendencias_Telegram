@@ -2,7 +2,7 @@
 
 ## Estado
 
-Borrador (ajuste del 28 de diciembre de 2026: un solo texto con fechas y tendencias)
+Aprobada (ajuste del 28 de diciembre de 2026: un solo texto con fechas y tendencias, aprobado por la responsable el 2026-12-27)
 
 ## Problema
 
