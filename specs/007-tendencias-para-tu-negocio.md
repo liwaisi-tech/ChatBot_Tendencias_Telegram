@@ -2,7 +2,7 @@
 
 ## Estado
 
-Borrador
+Aprobada
 
 ## Problema
 
