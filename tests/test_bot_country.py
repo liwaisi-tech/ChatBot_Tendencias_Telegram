@@ -28,10 +28,10 @@ def test_main_with_an_unsupported_country_stops_before_any_request(
     assert not db_path.exists()
 
 
-def test_c5b_start_with_peru_welcomes_with_the_country_name(store):
+def test_c5b_start_with_peru_welcomes_with_the_country_name(store, business):
     internet = FakeInternet({})
 
-    reply = bot.reply_for("/start", store, "PE", internet, no_sleep, at_day())
+    reply = bot.reply_for("/start", store, "PE", business, internet, no_sleep, at_day())
 
     assert "Te cuento de qué habla Perú hoy" in reply.text
     assert "Colombia" not in reply.text

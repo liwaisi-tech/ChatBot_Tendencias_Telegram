@@ -102,13 +102,14 @@ def test_send_message_request_adds_the_today_button_keyboard():
     assert "link_preview_options" not in body
 
 
-def test_the_categories_keyboard_has_six_buttons_in_rows_of_two():
+def test_the_categories_keyboard_has_seven_buttons_in_rows_of_two():
     keyboard = categories_keyboard()
     labels = [[button["text"] for button in row] for row in keyboard["keyboard"]]
     assert labels == [
         ["📰 Noticias y política", "⚽ Deportes"],
         ["🎬 Entretenimiento", "🔬 Ciencia y tecnología"],
-        [textos.SEE_OTHERS_BUTTON, textos.CANCEL_BUTTON],
+        [textos.IDEAS_BUTTON, textos.SEE_OTHERS_BUTTON],
+        [textos.CANCEL_BUTTON],
     ]
     assert keyboard["resize_keyboard"] is True
 
@@ -118,8 +119,9 @@ def test_every_category_button_label_is_recognized_by_the_messages():
     categories = [messages.category_for(label) for label in labels[:4]]
     assert all(category is not None for category in categories)
     assert len(set(categories)) == 4
-    assert messages.is_see_others(labels[4])
-    assert messages.is_cancel(labels[5])
+    assert messages.is_ideas(labels[4])
+    assert messages.is_see_others(labels[5])
+    assert messages.is_cancel(labels[6])
 
 
 def test_remove_keyboard_is_sent_as_reply_markup():
