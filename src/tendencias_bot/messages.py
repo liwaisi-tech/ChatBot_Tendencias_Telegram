@@ -6,7 +6,7 @@ import urllib.parse
 from datetime import date
 
 from tendencias_bot import textos
-from tendencias_bot.domain.categories import BotCategory
+from tendencias_bot.domain.categories import BotCategory, classify
 from tendencias_bot.domain.summary import SHOWN_CATEGORIES, Summary, sort_by_volume
 from tendencias_bot.domain.trend import Headline, Trend
 
@@ -30,10 +30,14 @@ def format_date(value: date) -> str:
     return textos.DATE_TEXT.format(day=value.day, month=month, year=value.year)
 
 
-def trend_line(trend: Trend) -> str:
+def _term_with_volume(trend: Trend) -> str:
     if trend.volume is None:
-        return f"• {trend.term}"
-    return f"• {trend.term} ({format_volume(trend.volume)})"
+        return trend.term
+    return f"{trend.term} ({format_volume(trend.volume)})"
+
+
+def trend_line(trend: Trend) -> str:
+    return f"• {_term_with_volume(trend)}"
 
 
 def country_name(country: str) -> str:
@@ -74,6 +78,36 @@ def others_message(summary: Summary, data_date: date, today: date, country: str)
     return header
 
 
+def _idea_emoji(trend: Trend) -> str:
+    category = classify(trend)
+    if category == BotCategory.OTHERS:
+        return textos.IDEAS_OTHERS_EMOJI
+    return textos.CATEGORY_NAMES[category.value][0]
+
+
+def ideas_message(
+    trends: list[Trend], business: str, data_date: date, today: date, country: str
+) -> str:
+    lines = [
+        *header_lines(data_date, today, country),
+        textos.BUSINESS_LINE.format(business=business),
+    ]
+    lines.append("")
+    if not trends:
+        return "\n".join([*lines, textos.NO_IDEAS])
+    for number, trend in enumerate(trends, start=1):
+        lines.append(
+            textos.IDEAS_LINE.format(
+                number=number, emoji=_idea_emoji(trend), trend=_term_with_volume(trend)
+            )
+        )
+    return "\n".join(lines)
+
+
+def no_business_message() -> str:
+    return textos.NO_BUSINESS
+
+
 def no_data_message() -> str:
     return textos.NO_DATA
 
@@ -96,6 +130,10 @@ def is_see_others(text: str) -> bool:
 
 def is_today_button(text: str) -> bool:
     return _plain(text) == _plain(textos.TODAY_BUTTON)
+
+
+def is_ideas(text: str) -> bool:
+    return _plain(text) in (textos.IDEAS_WORD, _plain(textos.IDEAS_BUTTON))
 
 
 def is_cancel(text: str) -> bool:

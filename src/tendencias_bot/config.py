@@ -10,6 +10,8 @@ from tendencias_bot import textos
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 TOKEN_KEY = "TELEGRAM_BOT_TOKEN"
 COUNTRY_KEY = "PAIS"
+BUSINESS_KEY = "RUBRO"
+BUSINESS_LIMIT = 200
 DEFAULT_COUNTRY = "CO"
 SUPPORTED_COUNTRIES = tuple(textos.COUNTRY_NAMES)
 
@@ -20,11 +22,10 @@ class MissingToken(Exception):
 
 def load_token(path=ENV_PATH):
     text, problem = _read_text(path)
-    for line in text.splitlines():
-        key, _, value = line.partition("=")
-        if key.strip().removeprefix("export").strip() == TOKEN_KEY and _clean(value):
-            return _clean(value)
-    raise MissingToken(problem)
+    token = _value_of(text, TOKEN_KEY)
+    if not token:
+        raise MissingToken(problem)
+    return token
 
 
 class UnsupportedCountry(Exception):
@@ -34,11 +35,21 @@ class UnsupportedCountry(Exception):
 def load_country(path=ENV_PATH):
     """Código de país de PAIS; Colombia si falta o está vacío."""
     text, _ = _read_text(path)
-    for line in text.splitlines():
-        key, _, value = line.partition("=")
-        if key.strip().removeprefix("export").strip() == COUNTRY_KEY and _clean(value):
-            return _validated(_clean(value))
-    return DEFAULT_COUNTRY
+    value = _value_of(text, COUNTRY_KEY)
+    return _validated(value) if value else DEFAULT_COUNTRY
+
+
+class BusinessTooLong(Exception):
+    """RUBRO tiene más de BUSINESS_LIMIT caracteres."""
+
+
+def load_business(path=ENV_PATH):
+    """Negocio de RUBRO; cadena vacía si falta o está vacío."""
+    text, _ = _read_text(path)
+    business = _value_of(text, BUSINESS_KEY)
+    if len(business) > BUSINESS_LIMIT:
+        raise BusinessTooLong(textos.BUSINESS_TOO_LONG)
+    return business
 
 
 def _validated(value):
@@ -57,6 +68,15 @@ def _read_text(path):
         return "", textos.ENV_NOT_UTF8
     except OSError:
         return "", textos.MISSING_TOKEN
+
+
+def _value_of(text, wanted):
+    """Primer valor no vacío de la clave, ya limpio; cadena vacía si no hay."""
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip().removeprefix("export").strip() == wanted and _clean(value):
+            return _clean(value)
+    return ""
 
 
 def _clean(value):

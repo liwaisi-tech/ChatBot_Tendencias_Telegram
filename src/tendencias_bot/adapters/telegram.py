@@ -48,9 +48,9 @@ def today_keyboard():
 
 
 def categories_keyboard():
-    """Las 4 categorías (en el orden de textos.CATEGORY_NAMES), "Ver otras" y "Cancelar"."""
+    """Las 4 categorías (orden de textos.CATEGORY_NAMES), "Ideas", "Ver otras" y "Cancelar"."""
     labels = [f"{emoji} {name}" for emoji, name in textos.CATEGORY_NAMES.values()]
-    labels += [textos.SEE_OTHERS_BUTTON, textos.CANCEL_BUTTON]
+    labels += [textos.IDEAS_BUTTON, textos.SEE_OTHERS_BUTTON, textos.CANCEL_BUTTON]
     rows = [[{"text": label} for label in labels[i : i + 2]] for i in range(0, len(labels), 2)]
     return {"keyboard": rows, "resize_keyboard": True}
 
