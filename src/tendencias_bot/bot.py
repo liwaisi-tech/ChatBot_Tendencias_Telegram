@@ -23,8 +23,10 @@ from tendencias_bot.config import (
     load_token,
 )
 from tendencias_bot.day_trends import get_day_trends
+from tendencias_bot.domain.dates import pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary, category_trends
+from tendencias_bot.fechas import DATES
 
 BOGOTA = ZoneInfo("America/Bogota")
 RETRY_WAIT_SECONDS = 30
@@ -73,8 +75,8 @@ def _day_reply(text, day_trends, today, country, business):
         detail = messages.detail_message(category, trends, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
     if messages.is_ideas(text):
-        ideas = pick_ideas(day_trends.trends)
-        shown = messages.ideas_message(ideas, business, day_trends.data_date, today, country)
+        ideas, dates = pick_ideas(day_trends.trends), pick_dates(DATES, country, today)
+        shown = messages.ideas_message(ideas, dates, business, day_trends.data_date, today, country)
         return Reply(shown, telegram.remove_keyboard())
     trend = messages.find_trend(text, day_trends.trends)
     if trend is not None:
@@ -92,9 +94,14 @@ def reply_for(text, store, country, business, open_url, sleep, now):
     if messages.is_ideas(text) and not business:
         return Reply(messages.no_business_message(), telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)
+    today = _today(now)
+    if day_trends is None and messages.is_ideas(text):
+        dates = pick_dates(DATES, country, today)
+        shown = messages.ideas_without_data_message(dates, business, today)
+        return Reply(shown, telegram.remove_keyboard())
     if day_trends is None:
         return Reply(messages.no_data_message())
-    return _day_reply(text, day_trends, _today(now), country, business)
+    return _day_reply(text, day_trends, today, country, business)
 
 
 def handle_update(update, token, store, country, business, open_url, sleep, now):

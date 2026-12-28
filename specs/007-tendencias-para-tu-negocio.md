@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Borrador.
+Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
 
 ## Problema
 
@@ -276,6 +276,6 @@ Con el ajuste del 28 de diciembre de 2026 cambian estas pruebas, solo en el form
 - `tests/test_messages_ideas.py::test_fits_telegram_with_the_longest_business_and_long_terms`
 - `tests/test_bot_ideas.py::test_c7_without_data_the_ideas_say_there_are_no_trends`
 
-## Preguntas abiertas
+## Decisiones
 
-- Con datos viejos, el título «🔥 Tendencias de hoy» no es exacto, aunque el aviso ⚠️ de arriba ya lo aclara. ¿Se deja igual?
+- Con datos viejos, el título «🔥 Tendencias de hoy» se deja igual: el aviso ⚠️ de arriba ya aclara la fecha de los datos (decidido el 2026-12-27).

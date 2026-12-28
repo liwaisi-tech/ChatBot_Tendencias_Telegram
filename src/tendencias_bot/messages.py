@@ -7,6 +7,7 @@ from datetime import date
 
 from tendencias_bot import textos
 from tendencias_bot.domain.categories import BotCategory, classify
+from tendencias_bot.domain.dates import UpcomingDate
 from tendencias_bot.domain.summary import SHOWN_CATEGORIES, Summary, sort_by_volume
 from tendencias_bot.domain.trend import Headline, Trend
 
@@ -85,22 +86,67 @@ def _idea_emoji(trend: Trend) -> str:
     return textos.CATEGORY_NAMES[category.value][0]
 
 
+def _when(days: int) -> str:
+    if days == 0:
+        return textos.WHEN_TODAY
+    if days == 1:
+        return textos.WHEN_TOMORROW
+    return textos.WHEN_DAYS.format(days=days)
+
+
+def _date_line(number: int, item: UpcomingDate, today: date) -> str:
+    return textos.DATE_LINE_IDEAS.format(
+        number=number,
+        day=item.date.day,
+        month=textos.MONTHS_SHORT[item.date.month - 1],
+        name=item.name,
+        when=_when((item.date - today).days),
+    )
+
+
+def _dates_section(dates: list[UpcomingDate], today: date) -> list[str]:
+    lines = [_date_line(number, item, today) for number, item in enumerate(dates, start=1)]
+    return [textos.DATES_TITLE, *(lines or [textos.NO_DATES])]
+
+
+def _trends_section(trends: list[Trend], empty: str) -> list[str]:
+    lines = [
+        textos.IDEAS_LINE.format(
+            number=number, emoji=_idea_emoji(trend), trend=_term_with_volume(trend)
+        )
+        for number, trend in enumerate(trends, start=1)
+    ]
+    return [textos.TRENDS_TITLE, *(lines or [empty])]
+
+
 def ideas_message(
-    trends: list[Trend], business: str, data_date: date, today: date, country: str
+    trends: list[Trend],
+    dates: list[UpcomingDate],
+    business: str,
+    data_date: date,
+    today: date,
+    country: str,
 ) -> str:
     lines = [
         *header_lines(data_date, today, country),
         textos.BUSINESS_LINE.format(business=business),
+        "",
+        *_dates_section(dates, today),
+        "",
+        *_trends_section(trends, textos.NO_IDEAS),
     ]
-    lines.append("")
-    if not trends:
-        return "\n".join([*lines, textos.NO_IDEAS])
-    for number, trend in enumerate(trends, start=1):
-        lines.append(
-            textos.IDEAS_LINE.format(
-                number=number, emoji=_idea_emoji(trend), trend=_term_with_volume(trend)
-            )
-        )
+    return "\n".join(lines)
+
+
+def ideas_without_data_message(dates: list[UpcomingDate], business: str, today: date) -> str:
+    lines = [
+        textos.BUSINESS_LINE.format(business=business),
+        "",
+        *_dates_section(dates, today),
+        "",
+        textos.TRENDS_TITLE,
+        textos.NO_DATA,
+    ]
     return "\n".join(lines)
 
 
