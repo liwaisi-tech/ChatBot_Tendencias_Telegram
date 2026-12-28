@@ -17,8 +17,8 @@ BOGOTA = ZoneInfo("America/Bogota")
 FIXTURES = Path(__file__).parent / "fixtures"
 PAGE = (FIXTURES / "trends_internal_2026-12-02.html").read_bytes()
 RSS = (FIXTURES / "trends_rss_2026-12-02.xml").read_bytes()
-GET_ME = (FIXTURES / "telegram_get_me_doc_2026-12-07.json").read_bytes()
-SEND_OK = (FIXTURES / "telegram_send_message_doc_2026-12-07.json").read_bytes()
+GET_ME = (FIXTURES / "telegram_get_me_2026-12-27.json").read_bytes()
+SEND_OK = (FIXTURES / "telegram_send_message_2026-12-27.json").read_bytes()
 TODAY = date(2026, 12, 2)
 
 

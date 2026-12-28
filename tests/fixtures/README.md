@@ -4,15 +4,15 @@ Aquí van respuestas reales de Google y Telegram, guardadas para que las pruebas
 Cada archivo lleva en su nombre la fecha de captura, por ejemplo `trends_co_2026-12-01.json`.
 No guardes aquí tokens ni datos personales.
 
-## Excepción: archivos `_doc_`
+## Respuestas de Telegram
 
-Los archivos `telegram_*_doc_*.json` siguen la forma de la documentación oficial de la API de bots (https://core.telegram.org/bots/api).
-No se capturaron: el bot todavía no existe. Es una excepción aprobada por la responsable el 2026-12-07.
-Se reemplazan por capturas reales cuando el bot exista.
+Capturadas el 2026-12-27 con el bot real, sin token en los archivos.
+Están anonimizadas: se conservan todos los campos que devuelve Telegram, pero los ids, nombres, usuario, `update_id`, `message_id` y `date` se cambiaron por valores ficticios.
 
-## Archivos de este grupo
-
-- `telegram_get_me_doc_2026-12-07.json`: respuesta de `getMe` con la forma de la documentación (valores inventados, sin token). Se usa para comprobar el token al arrancar el bot.
+- `telegram_get_me_2026-12-27.json`: respuesta de `getMe`. Se usa para comprobar el token al arrancar el bot.
+- `telegram_get_updates_2026-12-27.json`: respuesta de `getUpdates` con un mensaje de texto («Tendencias de hoy»).
+- `telegram_send_message_2026-12-27.json`: respuesta de `sendMessage` tras enviar «Hola».
+- `telegram_unauthorized_2026-12-27.json`: respuesta de `getMe` con un token inválido (401).
 
 ## Capturas por país (spec 006)
 
