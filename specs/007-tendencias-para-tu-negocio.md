@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementada
+Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Borrador.
 
 ## Problema
 
@@ -10,7 +10,8 @@ Una persona con un emprendimiento ve todas las tendencias del día, pero no sabe
 
 ## Objetivo
 
-La persona escribe «ideas» y recibe hasta 5 tendencias del día aptas para publicar, de temas distintos, junto con el negocio que escribió en `.env`.
+La persona escribe «ideas» y recibe hasta 3 fechas que vienen en su país y hasta 5 tendencias del día aptas para publicar, de temas distintos, junto con el negocio que escribió en `.env`.
+Las fechas van primero, porque le sirven a cualquier negocio; las tendencias pueden encajar o no.
 El texto para pegar en el chat de IA es la especificación 008.
 
 ## Fuera de alcance
@@ -20,22 +21,68 @@ El texto para pegar en el chat de IA es la especificación 008.
 - Guardar el negocio de la persona fuera de `.env`.
 - Detectar tragedias o crímenes con código.
 - Cambiar el negocio desde Telegram: se cambia en `.env` y se vuelve a arrancar el bot.
-- Mostrar titulares o enlaces «ver más» en las ideas, salvo el titular dentro del texto para pegar (especificación 008).
+- Mostrar titulares o enlaces «ver más» en las ideas.
+- Fechas de pago (quincena y fin de mes): no hay fuente de que sean días de pago en los 5 países, y le quitan cupos a las fechas comerciales.
+- Fechas calculadas con reglas (por ejemplo «tercer domingo de octubre»): las fechas se escriben una por una.
+- Notas por fecha: el nombre de la fecha basta.
+- El calendario escolar B (agosto) y las fechas de 2028.
 
 ## Ejemplo de respuesta
 
-Con `RUBRO=panadería en Bogotá` y la captura real del 2026-12-02 (🔖 es el emoji de «Otros» en las ideas, C4):
+Con `PAIS=CO`, `RUBRO=panadería de barrio en Yopal`, hoy 4 de enero de 2027 y las tendencias de la captura real del 2026-12-02 tomadas como datos del día (🔖 es el emoji de «Otros» en las ideas, C4):
 
 ```
-📅 Tendencias de Colombia del 2 de diciembre de 2026
-Negocio: panadería en Bogotá
+📅 Tendencias de Colombia del 4 de enero de 2027
+Negocio: panadería de barrio en Yopal
 
+🗓️ Fechas que vienen
+1. 6 ene · Día de Reyes (en 2 días)
+2. 25 ene · Regreso a clases (en 21 días)
+
+🔥 Tendencias de hoy
 1. ⚽ barcelona - atlético madrid (200 mil+)
 2. 🔖 2 de diciembre (20 mil+)
 3. 🎬 locutor (10 mil+)
 4. 🔖 declaración (10 mil+)
 5. 🔖 puente (2 mil+)
 ```
+
+## Lista de fechas
+
+Las fechas van escritas una por una, en este orden, hasta el 31 de diciembre de 2027. «Países» vacío quiere decir los 5. «Aviso» es cuántos días antes empieza a salir la fecha: 42 (6 semanas) para las fechas grandes y 21 (3 semanas) para el resto.
+
+| Fecha | Nombre | Países | Aviso |
+|---|---|---|---|
+| 2026-12-24 | Nochebuena | | 21 |
+| 2026-12-25 | Navidad | | 42 |
+| 2026-12-31 | Fin de año | | 21 |
+| 2027-01-01 | Año Nuevo | | 21 |
+| 2027-01-06 | Día de Reyes | | 21 |
+| 2027-01-11 | Regreso a clases | VE | 42 |
+| 2027-01-25 | Regreso a clases | CO | 42 |
+| 2027-02-14 | San Valentín | PE, CL, VE, AR | 42 |
+| 2027-03-01 | Regreso a clases | AR | 42 |
+| 2027-03-03 | Regreso a clases | CL | 42 |
+| 2027-03-08 | Día de la Mujer | | 21 |
+| 2027-03-08 | Regreso a clases | PE | 42 |
+| 2027-03-25 | Semana Santa | | 21 |
+| 2027-05-01 | Día del Trabajo | | 21 |
+| 2027-05-09 | Día de la Madre | CO, PE, CL, VE | 42 |
+| 2027-06-20 | Día del Padre | | 42 |
+| 2027-09-18 | Amor y Amistad | CO | 42 |
+| 2027-10-17 | Día de la Madre | AR | 42 |
+| 2027-10-31 | Halloween | CO, PE, CL, VE | 21 |
+| 2027-11-26 | Black Friday | | 42 |
+| 2027-12-24 | Nochebuena | | 21 |
+| 2027-12-25 | Navidad | | 42 |
+| 2027-12-31 | Fin de año | | 21 |
+
+Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
+- Regreso a clases CO: calendario académico 2027 de los colegios públicos de Bogotá (Alcaldía de Bogotá).
+- Regreso a clases AR: CABA, inicial y primaria.
+- Regreso a clases VE: regreso oficial después de Navidad, cronograma escolar 2026-2027.
+- Regreso a clases PE y CL: año escolar 2027 de cada país.
+- Día del Padre CL: se celebra el domingo 20, aunque la fecha legal sea el 19.
 
 ## Criterios de aceptación
 
@@ -93,7 +140,7 @@ Negocio: panadería en Bogotá
 - **Cuando** se arma el mensaje
 - **Entonces** sale numerada desde 1, con el emoji de su categoría del bot, su término y su volumen con el mismo formato del resumen (spec 002).
 - **Y** las tendencias de «Otros» llevan el emoji 🔖, que se agrega solo para las ideas: el resumen y «ver otras» no cambian (decidido el 2026-12-26).
-- **Y** el mensaje no pasa de 4096 caracteres, aunque `RUBRO` sea largo: con un `RUBRO` de 200 caracteres (C1c) y 5 tendencias de 100 caracteres cada una, el mensaje cabe. Por eso esta especificación no recorta tendencias; el recorte con «…y N más» llega con la especificación 008 (C3).
+- **Y** el mensaje no pasa de 4096 caracteres, aunque `RUBRO` sea largo: con un `RUBRO` de 200 caracteres (C1c), 3 fechas y 5 tendencias de 100 caracteres cada una, el mensaje cabe. Por eso esta especificación no recorta tendencias; el recorte con «…y N más» llega con la especificación 008 (C3).
 
 ### C5: Rubro vacío
 
@@ -108,14 +155,18 @@ Negocio: panadería en Bogotá
 
 - **Dado** menos de 5 tendencias aptas, o ninguna
 - **Cuando** la persona escribe «ideas»
-- **Entonces** recibe las que haya, numeradas desde 1.
-- **Y** si no hay ninguna, recibe la fecha, la línea «Negocio: …» y un texto que dice que hoy no hay tendencias que sirvan para publicar.
+- **Entonces** la sección de fechas sale completa (C11 a C16).
+- **Y** en la sección «🔥 Tendencias de hoy» salen las que haya, numeradas desde 1.
+- **Y** si no hay ninguna, esa sección trae el texto que dice que hoy no hay tendencias que sirvan para publicar.
 
 ### C7: Datos viejos o sin datos
 
 - **Dado** los casos C9, C10 y C10b de la especificación 002
 - **Cuando** la persona escribe «ideas»
-- **Entonces** recibe el mismo aviso ⚠️ con la fecha de los datos, o el mismo mensaje sin datos, que en el resumen.
+- **Entonces** con datos viejos, el mensaje empieza con el mismo aviso ⚠️ con la fecha de los datos que el resumen; después salen la línea de fecha, «Negocio: …», las fechas y las tendencias.
+- **Y** las fechas se eligen con el día de hoy, no con la fecha de los datos.
+- **Y** sin datos, el mensaje trae «Negocio: …», la sección de fechas y la sección «🔥 Tendencias de hoy» con el mismo mensaje sin datos del resumen. No trae la línea de fecha 📅, porque no hay datos.
+- **Y** esto cambia lo que hacía este criterio sin datos (solo el mensaje sin datos). Aprobar este ajuste cuenta como la aprobación para modificar las pruebas de la sección «Pruebas que cambian» (AGENTS.md §3), solo en el formato de las secciones y en el caso sin datos.
 
 ### C8: Sin consultas extra
 
@@ -139,6 +190,59 @@ Negocio: panadería en Bogotá
 - **Y** esto cambia el criterio C1 de la especificación 004, que decía 6. Aprobar esta especificación cuenta como la aprobación para modificar las pruebas de ese criterio (AGENTS.md §3), solo en el número y el orden de los botones.
 - **Y** después de responder las ideas, el teclado se quita, igual que en el detalle de una categoría.
 
+### C11: Fechas que vienen
+
+- **Dado** `PAIS=CO` y hoy 4 de enero de 2027 (hora de Bogotá)
+- **Cuando** la persona escribe «ideas»
+- **Entonces** después de la línea «Negocio: …» y una línea en blanco sale «🗓️ Fechas que vienen» con, en este orden: Día de Reyes (6 ene) y Regreso a clases (25 ene).
+- **Y** después de una línea en blanco sale «🔥 Tendencias de hoy» con las tendencias de C3.
+
+### C12: Aviso de cada fecha y máximo 3
+
+- **Dado** cualquier país y cualquier día
+- **Cuando** se eligen las fechas
+- **Entonces** sale cada fecha del país que cae entre hoy (incluido) y hoy más su aviso (incluido), ordenadas por fecha, máximo 3.
+- **Y** si dos fechas caen el mismo día, va primero la que está antes en la lista.
+- **Y** con `PAIS=VE` y hoy 4 de enero de 2027 salen Día de Reyes (6 ene), Regreso a clases (11 ene) y San Valentín (14 feb, a 41 días, dentro de su aviso de 42).
+
+### C12b: Mínimo 2 fechas
+
+- **Dado** que dentro de su aviso salen menos de 2 fechas
+- **Cuando** se eligen las fechas
+- **Entonces** se completan con las próximas fechas del país que no salieron, en orden de fecha, hasta tener 2.
+- **Y** con `PAIS=CO` y hoy 16 de enero de 2027 salen Regreso a clases (25 ene) y Día de la Mujer (8 mar).
+- **Y** con `PAIS=PE` y hoy 16 de enero de 2027 salen San Valentín (14 feb) y Día de la Mujer (8 mar), porque Día de la Mujer va antes que Regreso a clases en la lista.
+- **Y** con `PAIS=CO` y hoy 1 de febrero de 2027 salen Día de la Mujer (8 mar) y Semana Santa (25 mar).
+
+### C13: Por país
+
+- **Dado** la lista de fechas
+- **Cuando** se eligen las fechas
+- **Entonces** salen solo las que no tienen países o las que traen el país de `PAIS`.
+- **Y** con `PAIS=AR` y hoy 10 de octubre de 2027 salen Día de la Madre (17 oct) y Black Friday (26 nov); Halloween no sale.
+- **Y** con `PAIS=CL` y hoy 1 de marzo de 2027 salen Regreso a clases (3 mar) y Día de la Mujer (8 mar).
+
+### C14: Forma de cada línea
+
+- **Dado** una fecha elegida
+- **Cuando** se arma el mensaje
+- **Entonces** sale numerada desde 1, como «1. 6 ene · Día de Reyes (en 2 días)», con el mes abreviado en minúsculas.
+- **Y** si la fecha es hoy dice «(hoy)», y si es mañana, «(mañana)»: con `PAIS=CO` y hoy 6 de enero de 2027, la primera línea es «1. 6 ene · Día de Reyes (hoy)».
+
+### C15: Un solo lugar para las fechas
+
+- **Dado** la lista de fechas
+- **Cuando** se revisa el código
+- **Entonces** vive en un solo archivo, `src/tendencias_bot/fechas.py`, junto a `textos.py`, con la fecha, el nombre, los países (vacío = todos) y el aviso de cada una.
+- **Y** los títulos de las secciones, los meses abreviados, «(hoy)», «(mañana)» y el texto sin fechas viven en `textos.py`.
+
+### C16: Fin de la lista
+
+- **Dado** que la lista termina el 31 de diciembre de 2027
+- **Cuando** se eligen las fechas con `PAIS=CO` y hoy 28 de diciembre de 2027
+- **Entonces** sale solo Fin de año (31 dic), porque no hay más fechas para completar.
+- **Y** con hoy 1 de enero de 2028, la sección «🗓️ Fechas que vienen» trae el texto «No tengo fechas cargadas para las próximas semanas.».
+
 ## Decisiones de bajo cómputo y bajo costo
 
 - Usa la misma captura del día que el resumen: 0 consultas extra a Google, 1 llamada a `sendMessage` por mensaje.
@@ -147,14 +251,31 @@ Negocio: panadería en Bogotá
 - La elección de las ideas es código determinista del dominio (`domain/`), sin red, y reutiliza `classify` y `sort_by_volume`.
 - Los textos viven en `textos.py`.
 - El límite de 5 es fijo (decidido el 2026-12-22): mantiene corto el mensaje y estable la prueba de C3.
-- El límite de 200 caracteres de `RUBRO` (decidido el 2026-12-26) asegura que el mensaje de «ideas» con el texto para pegar de la especificación 008 nunca pase el límite de Telegram, ni siquiera con una sola tendencia.
+- Las fechas salen de un archivo local: 0 consultas extra y sin dependencias nuevas. Salen aunque Google falle.
+- Las fechas van escritas una por una hasta el 31 de diciembre de 2027, en lugar de reglas, para que el código y las pruebas sean mínimos.
+- La función que elige las fechas recibe el día de hoy como parámetro, para que las pruebas no dependan del reloj.
+- El límite de 200 caracteres de `RUBRO` (decidido el 2026-12-26) asegura que el mensaje de «ideas», con las fechas y el texto para pegar de la especificación 008, nunca pase el límite de Telegram, ni siquiera con una sola tendencia.
 
 ## Restricciones de implementación
 
 - El negocio se lee de `.env` con `config.py` y llega al bot como un parámetro obligatorio, igual que el país de la especificación 006. Las pruebas también lo leen de un `.env` de prueba. Aprobar esta especificación cuenta como la aprobación para agregar ese parámetro en las llamadas de las pruebas existentes, sin cambiar sus aserciones (AGENTS.md §3).
 - La clave queda en español (`RUBRO`), igual que `PAIS` en la especificación 006, porque la edita una persona no técnica.
 - El valor de `RUBRO` nunca se registra en el log: es un dato de la persona.
+- «Hoy» es el día en la hora de Bogotá para los 5 países, como en el resto del bot. En Chile y Argentina, entre la medianoche de allá y la de Bogotá, el día puede ir atrasado; se acepta (decidido el 2026-12-28).
+- La elección de las fechas es código del dominio (`domain/`), sin red: recibe la lista, el país y el día de hoy, y no importa nada de los adaptadores.
+
+## Pruebas que cambian
+
+Con el ajuste del 28 de diciembre de 2026 cambian estas pruebas, solo en el formato de las secciones y en el caso sin datos (C7):
+
+- `tests/test_messages_ideas.py::test_spec_example_with_the_real_fixture`
+- `tests/test_messages_ideas.py::test_starts_with_the_date_line_then_the_business`
+- `tests/test_messages_ideas.py::test_lines_are_numbered_with_emoji_and_volume`
+- `tests/test_messages_ideas.py::test_no_ideas_says_there_is_nothing_to_publish`
+- `tests/test_messages_ideas.py::test_old_data_keeps_the_stale_notice_first`
+- `tests/test_messages_ideas.py::test_fits_telegram_with_the_longest_business_and_long_terms`
+- `tests/test_bot_ideas.py::test_c7_without_data_the_ideas_say_there_are_no_trends`
 
 ## Preguntas abiertas
 
-Ninguna.
+- Con datos viejos, el título «🔥 Tendencias de hoy» no es exacto, aunque el aviso ⚠️ de arriba ya lo aclara. ¿Se deja igual?
