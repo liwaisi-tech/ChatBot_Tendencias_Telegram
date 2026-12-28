@@ -101,8 +101,10 @@ def no_sleep(seconds):
     pass
 
 
-def start(internet, store, max_updates, now=None):
-    bot.run_bot(TOKEN, store, "CO", internet, no_sleep, now or at_day(), max_updates=max_updates)
+def start(internet, store, business, max_updates, now=None):
+    bot.run_bot(
+        TOKEN, store, "CO", business, internet, no_sleep, now or at_day(), max_updates=max_updates
+    )
 
 
 def trends_of_the_day():

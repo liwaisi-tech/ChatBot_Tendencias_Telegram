@@ -36,8 +36,8 @@ def chat(*texts):
     )
 
 
-def reply_to(text, store, day=2):
-    return bot.reply_for(text, store, "CO", FakeInternet({}), no_sleep, at_day(day))
+def reply_to(text, store, business, day=2):
+    return bot.reply_for(text, store, "CO", business, FakeInternet({}), no_sleep, at_day(day))
 
 
 def term_block(term):
@@ -46,8 +46,8 @@ def term_block(term):
 
 
 @pytest.mark.parametrize("text", ["locutor", "Locutor", "LOCUTOR", "  locutor  ", "🔎 locutor"])
-def test_c2_a_trend_name_gets_its_detail(store, text):
-    reply = reply_to(text, store)
+def test_c2_a_trend_name_gets_its_detail(store, text, business):
+    reply = reply_to(text, store, business)
 
     assert reply.text.splitlines()[0] == "📅 Tendencias de Colombia del 2 de diciembre de 2026"
     assert reply.text.splitlines()[2] == "• locutor (10 mil+)"
@@ -55,26 +55,26 @@ def test_c2_a_trend_name_gets_its_detail(store, text):
     assert "• " not in reply.text.split("• locutor", 1)[1]
 
 
-def test_c2_the_name_ignores_accents(store):
-    reply = reply_to("Contraloria General de la Republica", store)
+def test_c2_the_name_ignores_accents(store, business):
+    reply = reply_to("Contraloria General de la Republica", store, business)
 
     assert reply.text.splitlines()[2] == "• contraloría general de la república (1 mil+)"
 
 
-def test_c2_a_trend_of_any_category_matches(store):
-    reply = reply_to("Chelsea - Crystal Palace", store)
+def test_c2_a_trend_of_any_category_matches(store, business):
+    reply = reply_to("Chelsea - Crystal Palace", store, business)
 
     assert reply.text.splitlines()[2] == "• chelsea - crystal palace (10 mil+)"
 
 
-def test_c2_a_name_inside_a_phrase_does_not_match(store):
-    reply = reply_to("qué pasó con locutor", store)
+def test_c2_a_name_inside_a_phrase_does_not_match(store, business):
+    reply = reply_to("qué pasó con locutor", store, business)
 
     assert reply.text.startswith("🤔 No encontré «qué pasó con locutor»")
 
 
-def test_c3_the_detail_has_the_date_a_blank_line_and_one_block(store):
-    reply = reply_to("locutor", store)
+def test_c3_the_detail_has_the_date_a_blank_line_and_one_block(store, business):
+    reply = reply_to("locutor", store, business)
 
     assert reply.text.splitlines()[:2] == [
         "📅 Tendencias de Colombia del 2 de diciembre de 2026",
@@ -141,39 +141,41 @@ def test_c1_others_without_others_has_no_invite():
     assert textos.TREND_INVITE not in messages.others_message(summary, TODAY, TODAY, "CO")
 
 
-def test_c5_a_trend_named_like_see_others_still_gets_the_list():
+def test_c5_a_trend_named_like_see_others_still_gets_the_list(business):
     day = day_with("ver otras")
 
-    reply = bot._day_reply("ver otras", day, TODAY, "CO")
+    reply = bot._day_reply("ver otras", day, TODAY, "CO", business)
 
     assert reply.text == messages.others_message(build_summary(day.trends), TODAY, TODAY, "CO")
 
 
-def test_c5_a_trend_named_cancel_still_says_done(store):
+def test_c5_a_trend_named_cancel_still_says_done(store, business):
     """«cancelar» se resuelve antes de leer las tendencias: ninguna puede ganarle."""
     internet = FakeInternet({})
 
-    reply = bot.reply_for("cancelar", store, "CO", internet, no_sleep, at_day())
+    reply = bot.reply_for("cancelar", store, "CO", business, internet, no_sleep, at_day())
 
     assert reply.text == textos.CANCELLED
     assert reply.keyboard == telegram.remove_keyboard()
     assert internet.google_requests == []
 
 
-def test_c5_a_category_name_beats_a_trend_with_that_name():
-    reply = bot._day_reply("deportes", day_with("deportes"), TODAY, "CO")
+def test_c5_a_category_name_beats_a_trend_with_that_name(business):
+    reply = bot._day_reply("deportes", day_with("deportes"), TODAY, "CO", business)
 
     assert "⚽ Deportes (0)" in reply.text
 
 
-def test_c5_a_trend_beats_the_today_button_text():
-    reply = bot._day_reply("tendencias de hoy", day_with("tendencias de hoy"), TODAY, "CO")
+def test_c5_a_trend_beats_the_today_button_text(business):
+    reply = bot._day_reply(
+        "tendencias de hoy", day_with("tendencias de hoy"), TODAY, "CO", business
+    )
 
     assert reply.text.splitlines()[2] == "• tendencias de hoy (100+)"
 
 
-def test_c6_an_unknown_text_gets_the_notice_and_the_summary(store):
-    reply = reply_to("hola", store)
+def test_c6_an_unknown_text_gets_the_notice_and_the_summary(store, business):
+    reply = reply_to("hola", store, business)
     summary = build_summary(trends_of_the_day())
     expected = textos.NOT_FOUND.format(text="hola") + "\n\n"
     expected += messages.summary_message(summary, TODAY, TODAY, "CO")
@@ -202,32 +204,32 @@ def test_c6_a_text_of_60_characters_is_not_cut():
     assert f"«{'x' * 60}»" in message
 
 
-def test_c6_the_whole_message_fits_in_telegram(store):
-    reply = reply_to("y" * 3000, store)
+def test_c6_the_whole_message_fits_in_telegram(store, business):
+    reply = reply_to("y" * 3000, store, business)
 
     assert len(reply.text) <= messages.TELEGRAM_LIMIT
 
 
-def test_c7_the_today_button_gets_the_plain_summary(store):
-    reply = reply_to(textos.TODAY_BUTTON, store)
+def test_c7_the_today_button_gets_the_plain_summary(store, business):
+    reply = reply_to(textos.TODAY_BUTTON, store, business)
     summary = build_summary(trends_of_the_day())
 
     assert reply.text == messages.summary_message(summary, TODAY, TODAY, "CO")
     assert reply.keyboard == telegram.categories_keyboard()
 
 
-def test_c8_the_trend_detail_removes_the_keyboard(store):
-    reply = reply_to("locutor", store)
+def test_c8_the_trend_detail_removes_the_keyboard(store, business):
+    reply = reply_to("locutor", store, business)
 
     assert reply.keyboard == telegram.remove_keyboard()
 
 
-def test_c9_old_data_adds_the_stale_notice_to_the_detail_and_the_not_found(store):
-    reply_to("locutor", store, day=2)
+def test_c9_old_data_adds_the_stale_notice_to_the_detail_and_the_not_found(store, business):
+    reply_to("locutor", store, business, day=2)
     broken = FakeInternet({}, internal=[b"<html>sin datos</html>"])
 
-    detail = bot.reply_for("locutor", store, "CO", broken, no_sleep, at_day(3))
-    missing = bot.reply_for("hola", store, "CO", broken, no_sleep, at_day(3))
+    detail = bot.reply_for("locutor", store, "CO", business, broken, no_sleep, at_day(3))
+    missing = bot.reply_for("hola", store, "CO", business, broken, no_sleep, at_day(3))
 
     notice = textos.STALE_NOTICE.format(date="2 de diciembre de 2026")
     assert detail.text.splitlines()[0] == notice
@@ -235,10 +237,10 @@ def test_c9_old_data_adds_the_stale_notice_to_the_detail_and_the_not_found(store
     assert notice in missing.text
 
 
-def test_c10_each_message_sends_one_reply_and_google_is_queried_twice(store):
+def test_c10_each_message_sends_one_reply_and_google_is_queried_twice(store, business):
     internet = chat("locutor", "hola", "tendencias de hoy")
 
-    start(internet, store, 3, at_day())
+    start(internet, store, business, 3, at_day())
 
     assert len(internet.sent("sendMessage")) == 3
     assert len(internet.google_requests) == 2

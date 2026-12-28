@@ -1,0 +1,12 @@
+from pathlib import Path
+
+ENV_EXAMPLE = Path(__file__).resolve().parents[1] / ".env.example"
+
+
+def test_c9_env_example_has_an_empty_rubro_after_a_comment_with_an_example():
+    lines = ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
+
+    assert "RUBRO=" in lines
+    previous = lines[lines.index("RUBRO=") - 1]
+    assert previous.startswith("#")
+    assert "RUBRO=panadería en Bogotá" in previous

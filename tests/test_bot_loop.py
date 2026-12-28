@@ -31,7 +31,7 @@ def test_the_get_me_request_is_a_get_without_a_body():
     assert request.full_url == f"https://api.telegram.org/bot{TOKEN}/getMe"
 
 
-def test_the_first_message_of_the_day_queries_google_twice_and_the_next_none(store):
+def test_the_first_message_of_the_day_queries_google_twice_and_the_next_none(store, business):
     internet = FakeInternet(
         {
             "getMe": [GET_ME],
@@ -40,20 +40,22 @@ def test_the_first_message_of_the_day_queries_google_twice_and_the_next_none(sto
         }
     )
 
-    start(internet, store, max_updates=1)
+    start(internet, store, business, max_updates=1)
     assert internet.google_requests == [
         google_trends.build_internal_request("CO").full_url,
         google_trends.build_rss_request("CO").full_url,
     ]
     internet.telegram["getMe"] = [GET_ME]
     internet.telegram["getUpdates"] = [updates_body(2)]
-    start(internet, store, max_updates=1)
+    start(internet, store, business, max_updates=1)
 
     assert len(internet.google_requests) == 2
     assert len(internet.sent("sendMessage")) == 2
 
 
-def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_time(store):
+def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_time(
+    store, business
+):
     internet = FakeInternet(
         {
             "getMe": [GET_ME],
@@ -62,7 +64,7 @@ def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_t
         }
     )
 
-    start(internet, store, max_updates=3)
+    start(internet, store, business, max_updates=3)
 
     assert len(internet.sent("sendMessage")) == 3
     assert len(internet.sent("getMe")) == 1
@@ -73,28 +75,30 @@ def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_t
     assert internet.sent_texts()[0] == messages.start_message("CO")
 
 
-def test_the_reply_goes_to_the_chat_that_wrote(store):
+def test_the_reply_goes_to_the_chat_that_wrote(store, business):
     internet = FakeInternet(
         {"getMe": [GET_ME], "getUpdates": [updates_body(1)], "sendMessage": [SEND_OK]}
     )
 
-    start(internet, store, max_updates=1)
+    start(internet, store, business, max_updates=1)
 
     assert json.loads(internet.sent("sendMessage")[0].data)["chat_id"] == CHAT_ID
 
 
-def test_a_rejected_token_stops_the_bot_and_never_shows_the_token(store, caplog):
+def test_a_rejected_token_stops_the_bot_and_never_shows_the_token(store, caplog, business):
     internet = FakeInternet({"getMe": [unauthorized()]})
 
     with caplog.at_level(logging.DEBUG), pytest.raises(TokenRejected) as caught:
-        start(internet, store, max_updates=1)
+        start(internet, store, business, max_updates=1)
 
     assert TOKEN not in str(caught.value)
     assert TOKEN not in caplog.text
     assert internet.sent("getUpdates") == []
 
 
-def test_a_message_that_cannot_be_sent_is_logged_and_the_next_one_is_answered(store, caplog):
+def test_a_message_that_cannot_be_sent_is_logged_and_the_next_one_is_answered(
+    store, caplog, business
+):
     failure = urllib.error.URLError(f"sin conexión en {TOKEN}")
     internet = FakeInternet(
         {
@@ -105,14 +109,14 @@ def test_a_message_that_cannot_be_sent_is_logged_and_the_next_one_is_answered(st
     )
 
     with caplog.at_level(logging.DEBUG):
-        start(internet, store, max_updates=2)
+        start(internet, store, business, max_updates=2)
 
     assert len(internet.sent("sendMessage")) == 4
     assert any(record.levelno >= logging.WARNING for record in caplog.records)
     assert TOKEN not in caplog.text
 
 
-def test_an_update_without_text_gets_no_reply_but_the_offset_advances(store):
+def test_an_update_without_text_gets_no_reply_but_the_offset_advances(store, business):
     internet = FakeInternet(
         {
             "getMe": [GET_ME],
@@ -121,14 +125,14 @@ def test_an_update_without_text_gets_no_reply_but_the_offset_advances(store):
         }
     )
 
-    start(internet, store, max_updates=2)
+    start(internet, store, business, max_updates=2)
 
     assert len(internet.sent("sendMessage")) == 1
     second_query = urllib.parse.urlsplit(internet.sent("getUpdates")[1].full_url).query
     assert urllib.parse.parse_qs(second_query)["offset"] == ["21"]
 
 
-def test_the_log_counts_the_google_queries_and_the_messages_answered(store, caplog):
+def test_the_log_counts_the_google_queries_and_the_messages_answered(store, caplog, business):
     internet = FakeInternet(
         {
             "getMe": [GET_ME],
@@ -138,7 +142,7 @@ def test_the_log_counts_the_google_queries_and_the_messages_answered(store, capl
     )
 
     with caplog.at_level(logging.INFO):
-        start(internet, store, max_updates=3)
+        start(internet, store, business, max_updates=3)
 
     summaries = [r.getMessage() for r in caplog.records if "Google" in r.getMessage()]
     assert any(re.search(r"\b2\b", m) and re.search(r"\b3\b", m) for m in summaries)
@@ -174,7 +178,9 @@ def test_main_without_internet_at_startup_shows_a_clear_text_and_exits_with_code
     assert TOKEN not in captured.err + captured.out + caplog.text
 
 
-def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(store, caplog):
+def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(
+    store, caplog, business
+):
     failure = urllib.error.URLError(f"sin red en {TOKEN}")
     internet = FakeInternet(
         {
@@ -186,7 +192,7 @@ def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(st
     waits = []
 
     with caplog.at_level(logging.DEBUG):
-        bot.run_bot(TOKEN, store, "CO", internet, waits.append, at_day(), max_updates=1)
+        bot.run_bot(TOKEN, store, "CO", business, internet, waits.append, at_day(), max_updates=1)
 
     assert len(internet.sent("sendMessage")) == 1
     assert any(record.levelno >= logging.WARNING for record in caplog.records)
