@@ -4,9 +4,11 @@ Fixture: respuesta real capturada el 2026-12-02. El negocio sale de un .env de p
 """
 
 import urllib.error
+from datetime import datetime
 
 import pytest
 from bot_fakes import (
+    BOGOTA,
     GET_ME,
     SEND_OK,
     TODAY,
@@ -22,11 +24,14 @@ from bot_fakes import (
 from tendencias_bot import bot, messages, textos
 from tendencias_bot.adapters import google_trends, telegram
 from tendencias_bot.config import BUSINESS_LIMIT
+from tendencias_bot.domain.dates import pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary
 from tendencias_bot.domain.trend import Trend
+from tendencias_bot.fechas import DATES
 
 DATE_LINE = "📅 Tendencias de Colombia del 2 de diciembre de 2026"
+DATES_OF_THE_DAY = pick_dates(DATES, "CO", TODAY)
 
 
 def ask(text, store, business, day=2, internet=None):
@@ -44,7 +49,7 @@ def test_c1_the_command_gets_the_date_line_and_the_business(store, business, tex
 
     assert reply.text.splitlines()[:2] == [DATE_LINE, "Negocio: panadería en Bogotá"]
     assert reply.text == messages.ideas_message(
-        pick_ideas(trends_of_the_day()), business, TODAY, TODAY, "CO"
+        pick_ideas(trends_of_the_day()), DATES_OF_THE_DAY, business, TODAY, TODAY, "CO"
     )
     assert reply.html is False
 
@@ -55,7 +60,7 @@ def test_c1b_a_trend_named_ideas_does_not_win_over_the_command(business):
     reply = bot._day_reply("ideas", day, TODAY, "CO", business)
 
     assert reply.text == messages.ideas_message(
-        pick_ideas(day.trends), business, TODAY, TODAY, "CO"
+        pick_ideas(day.trends), DATES_OF_THE_DAY, business, TODAY, TODAY, "CO"
     )
     assert reply.html is False
 
@@ -154,7 +159,12 @@ def test_c7_without_data_the_ideas_say_there_are_no_trends(store, business):
 
     reply = ask("ideas", store, business, internet=internet)
 
-    assert reply == bot.Reply(messages.no_data_message(), None)
+    lines = reply.text.split("\n")
+    assert lines[0] == "Negocio: panadería en Bogotá"
+    assert textos.DATES_TITLE in lines
+    assert lines[-2:] == [textos.TRENDS_TITLE, messages.no_data_message()]
+    assert not any(line.startswith("📅") for line in lines)
+    assert reply.keyboard == telegram.remove_keyboard()
 
 
 def test_c8_ideas_after_a_query_today_make_no_google_request_and_one_reply(store, business):
@@ -178,3 +188,20 @@ def test_c10_the_ideas_remove_the_keyboard_and_the_summary_has_seven_buttons(sto
     buttons = [b["text"] for row in summary.keyboard["keyboard"] for b in row]
     assert len(buttons) == 7
     assert textos.IDEAS_BUTTON in buttons
+
+
+def test_c11_with_colombia_in_january_the_dates_come_before_the_trends(store, business):
+    clock = lambda: datetime(2027, 1, 4, 9, 0, tzinfo=BOGOTA)  # noqa: E731
+
+    reply = bot.reply_for("ideas", store, "CO", business, FakeInternet({}), no_sleep, clock)
+
+    expected = "\n\n".join(
+        [
+            "Negocio: panadería en Bogotá",
+            "🗓️ Fechas que vienen\n"
+            "1. 6 ene · Día de Reyes (en 2 días)\n"
+            "2. 25 ene · Regreso a clases (en 21 días)",
+            "🔥 Tendencias de hoy\n1. ⚽",
+        ]
+    )
+    assert expected in reply.text
