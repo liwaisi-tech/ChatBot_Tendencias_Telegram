@@ -48,44 +48,44 @@ class Reply:
     html: bool = False
 
 
-def _summary_reply(text, day_trends, today):
+def _summary_reply(text, day_trends, today, country):
     """El resumen; con aviso si el texto no es el botón «Tendencias de hoy»."""
     summary = build_summary(day_trends.trends)
     if messages.is_today_button(text):
-        shown = messages.summary_message(summary, day_trends.data_date, today)
+        shown = messages.summary_message(summary, day_trends.data_date, today, country)
     else:
-        shown = messages.not_found_message(text, summary, day_trends.data_date, today)
+        shown = messages.not_found_message(text, summary, day_trends.data_date, today, country)
     return Reply(shown, telegram.categories_keyboard())
 
 
-def _day_reply(text, day_trends, today):
+def _day_reply(text, day_trends, today, country):
     """La respuesta cuando ya hay tendencias del día."""
     if messages.is_see_others(text):
         summary = build_summary(day_trends.trends)
-        others = messages.others_message(summary, day_trends.data_date, today)
+        others = messages.others_message(summary, day_trends.data_date, today, country)
         return Reply(others, telegram.remove_keyboard())
     category = messages.category_for(text)
     if category is not None:
         trends = category_trends(day_trends.trends, category)
-        detail = messages.detail_message(category, trends, day_trends.data_date, today)
+        detail = messages.detail_message(category, trends, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
     trend = messages.find_trend(text, day_trends.trends)
     if trend is not None:
-        detail = messages.trend_detail_message(trend, day_trends.data_date, today)
+        detail = messages.trend_detail_message(trend, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
-    return _summary_reply(text, day_trends, today)
+    return _summary_reply(text, day_trends, today, country)
 
 
 def reply_for(text, store, country, open_url, sleep, now):
     """Decide la respuesta: texto, teclado y si va con formato HTML."""
     if text.strip() == "/start":
-        return Reply(messages.start_message(), telegram.today_keyboard())
+        return Reply(messages.start_message(country), telegram.today_keyboard())
     if messages.is_cancel(text):
         return Reply(textos.CANCELLED, telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)
     if day_trends is None:
         return Reply(messages.no_data_message())
-    return _day_reply(text, day_trends, _today(now))
+    return _day_reply(text, day_trends, _today(now), country)
 
 
 def handle_update(update, token, store, country, open_url, sleep, now):
