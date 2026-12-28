@@ -6,7 +6,7 @@ from pathlib import Path
 SOURCE_INTERNAL = "trends_internal"
 SOURCE_RSS = "trends_rss"
 SOURCES = (SOURCE_INTERNAL, SOURCE_RSS)
-DEFAULT_COUNTRY = "CO"  # país de las filas guardadas antes de la spec 006
+LEGACY_COUNTRY = "CO"  # país de las filas guardadas antes de la spec 006
 
 
 def _table(source):
@@ -23,13 +23,13 @@ class CaptureStore:
                 self._connection.execute(
                     f"CREATE TABLE IF NOT EXISTS {_table(source)} "
                     "(captured_at TEXT NOT NULL, day TEXT NOT NULL, body BLOB NOT NULL, "
-                    f"country TEXT NOT NULL DEFAULT '{DEFAULT_COUNTRY}')"
+                    "country TEXT NOT NULL)"
                 )
             self._connection.execute(
                 "CREATE TABLE IF NOT EXISTS query_log "
                 "(day TEXT NOT NULL, source TEXT NOT NULL, "
                 "http_requests INTEGER NOT NULL, outcome TEXT NOT NULL, "
-                f"country TEXT NOT NULL DEFAULT '{DEFAULT_COUNTRY}')"
+                "country TEXT NOT NULL)"
             )
             self._connection.execute(
                 "CREATE TABLE IF NOT EXISTS answered_messages "
@@ -43,7 +43,7 @@ class CaptureStore:
         names = [row[1] for row in self._connection.execute(f"PRAGMA table_info({table})")]
         if "country" not in names:
             self._connection.execute(
-                f"ALTER TABLE {table} ADD COLUMN country TEXT NOT NULL DEFAULT '{DEFAULT_COUNTRY}'"
+                f"ALTER TABLE {table} ADD COLUMN country TEXT NOT NULL DEFAULT '{LEGACY_COUNTRY}'"
             )
 
     def close(self):
