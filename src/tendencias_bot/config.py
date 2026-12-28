@@ -10,6 +10,8 @@ from tendencias_bot import textos
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 TOKEN_KEY = "TELEGRAM_BOT_TOKEN"
 COUNTRY_KEY = "PAIS"
+BUSINESS_KEY = "RUBRO"
+BUSINESS_LIMIT = 200
 DEFAULT_COUNTRY = "CO"
 SUPPORTED_COUNTRIES = tuple(textos.COUNTRY_NAMES)
 
@@ -39,6 +41,23 @@ def load_country(path=ENV_PATH):
         if key.strip().removeprefix("export").strip() == COUNTRY_KEY and _clean(value):
             return _validated(_clean(value))
     return DEFAULT_COUNTRY
+
+
+class BusinessTooLong(Exception):
+    """RUBRO tiene más de BUSINESS_LIMIT caracteres."""
+
+
+def load_business(path=ENV_PATH):
+    """Negocio de RUBRO; cadena vacía si falta o está vacío."""
+    text, _ = _read_text(path)
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip().removeprefix("export").strip() == BUSINESS_KEY and _clean(value):
+            business = _clean(value)
+            if len(business) > BUSINESS_LIMIT:
+                raise BusinessTooLong(textos.BUSINESS_TOO_LONG)
+            return business
+    return ""
 
 
 def _validated(value):

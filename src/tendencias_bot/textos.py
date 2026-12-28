@@ -130,3 +130,19 @@ BOT_STOPPED = "El bot se detuvo. ¡Hasta pronto!"
 BOT_UPDATE_FAILED = "No se pudo atender un mensaje ({error}). Se sigue con el siguiente."
 BOT_OLD_MESSAGE_IGNORED = "Ignoré un mensaje que llegó mientras el bot estaba apagado."
 BOT_DAY_SUMMARY = "Hoy {day}: {queries} consultas a Google, {answered} mensajes respondidos."
+
+IDEAS_WORD = "ideas"
+IDEAS_BUTTON = "Ideas para mi negocio"
+BUSINESS_LINE = "Negocio: {business}"
+IDEAS_OTHERS_EMOJI = "🔖"
+IDEAS_LINE = "{number}. {emoji} {trend}"
+NO_IDEAS = "Hoy no hay tendencias que sirvan para publicar. Intenta de nuevo más tarde."
+NO_BUSINESS = (
+    "Para darte ideas necesito saber cuál es tu negocio. Abre el archivo .env, escribe "
+    "tu negocio en la línea RUBRO, por ejemplo: RUBRO=panadería en Bogotá, guarda el "
+    "archivo y vuelve a arrancar el bot."
+)
+BUSINESS_TOO_LONG = (
+    "RUBRO en el archivo .env tiene más de 200 caracteres. Escríbelo más corto, "
+    "por ejemplo: RUBRO=panadería en Bogotá"
+)
