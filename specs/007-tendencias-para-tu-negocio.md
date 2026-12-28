@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aprobada
+Borrador
 
 ## Problema
 
@@ -27,7 +27,7 @@ El texto para pegar en el chat de IA es la especificación 008.
 Con `RUBRO=panadería en Bogotá` y la captura real del 2026-12-02 (🔖 es el emoji de «Otros» en las ideas, C4):
 
 ```
-📅 Tendencias del 2 de diciembre de 2026
+📅 Tendencias de Colombia del 2 de diciembre de 2026
 Negocio: panadería en Bogotá
 
 1. ⚽ barcelona - atlético madrid (200 mil+)
@@ -36,8 +36,6 @@ Negocio: panadería en Bogotá
 4. 🔖 declaración (10 mil+)
 5. 🔖 puente (2 mil+)
 ```
-
-Si la especificación 006 ya está implementada, la línea de fecha lleva el país («📅 Tendencias de Colombia del …»).
 
 ## Criterios de aceptación
 
@@ -58,6 +56,7 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 - **Cuando** la persona escribe «ideas»
 - **Entonces** recibe las ideas para su negocio y no el detalle de esa tendencia (spec 005).
 - **Y** un texto que contiene «ideas» dentro de una frase («dame ideas») no es el comando: sigue las reglas de la spec 005.
+- **Y** los botones de categoría y «ver otras» se revisan antes que «ideas»; el nombre de una tendencia, después.
 
 ### C1c: `RUBRO` demasiado largo
 
@@ -81,19 +80,27 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 - **Entonces** salen, en este orden: «barcelona - atlético madrid», «2 de diciembre», «locutor», «declaración» y «puente».
 - **Y** la regla es: de cada tema se toma la tendencia apta de mayor volumen; luego esas se ordenan de mayor a menor volumen y se toman hasta 5. Las tendencias sin volumen van al final. Entre empatadas se conserva el orden de Google, igual que en el resumen.
 
+### C3b: Tema y emoji de una tendencia con varias categorías
+
+- **Dado** una tendencia apta con los números `(8, 17)` y otra con `(17,)`
+- **Cuando** se eligen las ideas
+- **Entonces** salen las dos: la primera es del tema 8 y la segunda del tema 17.
+- **Y** las dos llevan el emoji ⚽, porque el emoji sale de la categoría del bot (la misma regla de prioridad del resumen), no del tema.
+
 ### C4: Forma de cada línea
 
 - **Dado** una tendencia elegida
 - **Cuando** se arma el mensaje
 - **Entonces** sale numerada desde 1, con el emoji de su categoría del bot, su término y su volumen con el mismo formato del resumen (spec 002).
 - **Y** las tendencias de «Otros» llevan el emoji 🔖, que se agrega solo para las ideas: el resumen y «ver otras» no cambian (decidido el 2026-12-26).
-- **Y** el mensaje no pasa de 4096 caracteres, aunque `RUBRO` sea largo.
+- **Y** el mensaje no pasa de 4096 caracteres, aunque `RUBRO` sea largo: con un `RUBRO` de 200 caracteres (C1c) y 5 tendencias de 100 caracteres cada una, el mensaje cabe. Por eso esta especificación no recorta tendencias; el recorte con «…y N más» llega con la especificación 008 (C3).
 
 ### C5: Rubro vacío
 
 - **Dado** `.env` sin la línea `RUBRO`, con `RUBRO=` vacío o solo con espacios
 - **Cuando** la persona escribe «ideas»
 - **Entonces** recibe un mensaje que explica cómo escribir su negocio en `.env`, con un ejemplo (`RUBRO=panadería en Bogotá`), y que hay que volver a arrancar el bot. No recibe ninguna tendencia.
+- **Y** el teclado se quita, igual que después de las ideas (C10).
 - **Y** el bot no consulta a Google para responder ese mensaje.
 - **Y** el resumen, las categorías y «ver otras» siguen funcionando.
 
@@ -128,6 +135,7 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 - **Dado** el resumen con el teclado de categorías de la especificación 004
 - **Cuando** llega el teclado
 - **Entonces** trae 7 botones, en este orden: las 4 categorías, «Ideas para mi negocio», «Ver otras» y «Cancelar».
+- **Y** van en filas de 2, como hoy: «📰 Noticias y política» y «⚽ Deportes»; «🎬 Entretenimiento» y «🔬 Ciencia y tecnología»; «Ideas para mi negocio» y «Ver otras»; «Cancelar» solo en la última fila.
 - **Y** esto cambia el criterio C1 de la especificación 004, que decía 6. Aprobar esta especificación cuenta como la aprobación para modificar las pruebas de ese criterio (AGENTS.md §3), solo en el número y el orden de los botones.
 - **Y** después de responder las ideas, el teclado se quita, igual que en el detalle de una categoría.
 
@@ -143,7 +151,7 @@ Si la especificación 006 ya está implementada, la línea de fecha lleva el pa�
 
 ## Restricciones de implementación
 
-- Se implementa después de la especificación 006, porque las dos cambian `config.py`, `.env.example` y la línea de fecha.
+- El negocio se lee de `.env` con `config.py` y llega al bot como un parámetro obligatorio, igual que el país de la especificación 006. Las pruebas también lo leen de un `.env` de prueba. Aprobar esta especificación cuenta como la aprobación para agregar ese parámetro en las llamadas de las pruebas existentes, sin cambiar sus aserciones (AGENTS.md §3).
 - La clave queda en español (`RUBRO`), igual que `PAIS` en la especificación 006, porque la edita una persona no técnica.
 - El valor de `RUBRO` nunca se registra en el log: es un dato de la persona.
 
