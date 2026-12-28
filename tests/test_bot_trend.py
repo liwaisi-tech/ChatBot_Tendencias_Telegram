@@ -144,7 +144,7 @@ def test_c1_others_without_others_has_no_invite():
 def test_c5_a_trend_named_like_see_others_still_gets_the_list():
     day = day_with("ver otras")
 
-    reply = bot._day_reply("ver otras", day, TODAY)
+    reply = bot._day_reply("ver otras", day, TODAY, "CO")
 
     assert reply.text == messages.others_message(build_summary(day.trends), TODAY, TODAY, "CO")
 
@@ -161,13 +161,13 @@ def test_c5_a_trend_named_cancel_still_says_done(store):
 
 
 def test_c5_a_category_name_beats_a_trend_with_that_name():
-    reply = bot._day_reply("deportes", day_with("deportes"), TODAY)
+    reply = bot._day_reply("deportes", day_with("deportes"), TODAY, "CO")
 
     assert "⚽ Deportes (0)" in reply.text
 
 
 def test_c5_a_trend_beats_the_today_button_text():
-    reply = bot._day_reply("tendencias de hoy", day_with("tendencias de hoy"), TODAY)
+    reply = bot._day_reply("tendencias de hoy", day_with("tendencias de hoy"), TODAY, "CO")
 
     assert reply.text.splitlines()[2] == "• tendencias de hoy (100+)"
 
