@@ -86,6 +86,20 @@ MONTHS = (
     "diciembre",
 )
 DATE_TEXT = "{day} de {month} de {year}"
+MONTHS_SHORT = (
+    "ene",
+    "feb",
+    "mar",
+    "abr",
+    "may",
+    "jun",
+    "jul",
+    "ago",
+    "sep",
+    "oct",
+    "nov",
+    "dic",
+)
 
 # Las llaves son los valores de BotCategory.
 CATEGORY_NAMES = {
@@ -136,6 +150,13 @@ IDEAS_BUTTON = "Ideas para mi negocio"
 BUSINESS_LINE = "Negocio: {business}"
 IDEAS_OTHERS_EMOJI = "🔖"
 IDEAS_LINE = "{number}. {emoji} {trend}"
+DATES_TITLE = "🗓️ Fechas que vienen"
+TRENDS_TITLE = "🔥 Tendencias de hoy"
+DATE_LINE_IDEAS = "{number}. {day} {month} · {name} {when}"
+WHEN_TODAY = "(hoy)"
+WHEN_TOMORROW = "(mañana)"
+WHEN_DAYS = "(en {days} días)"
+NO_DATES = "No tengo fechas cargadas para las próximas semanas."
 NO_IDEAS = "Hoy no hay tendencias que sirvan para publicar. Intenta de nuevo más tarde."
 NO_BUSINESS = (
     "Para darte ideas necesito saber cuál es tu negocio. Abre el archivo .env, escribe "
