@@ -150,3 +150,24 @@ def test_a_new_database_opened_twice_does_not_fail(db_path):
     CaptureStore(db_path).close()
 
     assert "country" in columns(db_path, "query_log")
+
+
+@pytest.mark.parametrize("table", (*OLD_TABLES, "query_log"))
+def test_a_new_database_has_a_country_column_without_a_default(db_path, table):
+    CaptureStore(db_path).close()
+
+    with sqlite3.connect(db_path) as connection:
+        info = {row[1]: row for row in connection.execute(f"PRAGMA table_info({table})")}
+
+    assert info["country"][3] == 1  # NOT NULL
+    assert info["country"][4] is None  # sin valor por defecto
+
+
+def test_a_row_written_without_country_is_rejected_in_a_new_database(db_path):
+    CaptureStore(db_path).close()
+
+    with sqlite3.connect(db_path) as connection, pytest.raises(sqlite3.IntegrityError):
+        connection.execute(
+            "INSERT INTO captures_trends_rss (captured_at, day, body) VALUES (?, ?, ?)",
+            (MORNING, DAY, b"x"),
+        )

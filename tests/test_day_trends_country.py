@@ -82,6 +82,11 @@ def load(store, country, google, now):
     return get_day_trends(store, country, open_url=google, sleep=lambda seconds: None, now=now)
 
 
+def test_the_fixtures_of_both_countries_have_different_trends():
+    assert terms_of("CO") != terms_of("PE")
+    assert terms_of("CO") - terms_of("PE")
+
+
 def test_changing_country_the_same_day_queries_the_new_country_and_shows_its_trends(store):
     load(store, "CO", FakeGoogle(CO=([page_of("CO")], [rss_of("CO")])), clock_at(27))
     google = FakeGoogle(PE=([page_of("PE")], [rss_of("PE")]))
@@ -90,6 +95,7 @@ def test_changing_country_the_same_day_queries_the_new_country_and_shows_its_tre
 
     assert geos(google) == ["PE", "PE"]
     assert {trend.term for trend in result.trends} == terms_of("PE")
+    assert not {trend.term for trend in result.trends} & (terms_of("CO") - terms_of("PE"))
 
 
 def test_asking_again_for_the_same_country_makes_no_queries(store):
@@ -127,6 +133,7 @@ def test_when_the_download_fails_it_shows_the_last_capture_of_the_same_country(s
 
     assert result.data_date == date(2026, 12, 26)
     assert {trend.term for trend in result.trends} == terms_of("PE")
+    assert not {trend.term for trend in result.trends} & (terms_of("CO") - terms_of("PE"))
 
 
 def test_with_captures_only_from_another_country_there_is_nothing_to_show(store):
