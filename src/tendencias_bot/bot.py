@@ -15,12 +15,15 @@ from tendencias_bot.adapters.capture_store import CaptureStore
 from tendencias_bot.capture import DB_PATH
 from tendencias_bot.config import (
     ENV_PATH,
+    BusinessTooLong,
     MissingToken,
     UnsupportedCountry,
+    load_business,
     load_country,
     load_token,
 )
 from tendencias_bot.day_trends import get_day_trends
+from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary, category_trends
 
 BOGOTA = ZoneInfo("America/Bogota")
@@ -58,7 +61,7 @@ def _summary_reply(text, day_trends, today, country):
     return Reply(shown, telegram.categories_keyboard())
 
 
-def _day_reply(text, day_trends, today, country):
+def _day_reply(text, day_trends, today, country, business):
     """La respuesta cuando ya hay tendencias del día."""
     if messages.is_see_others(text):
         summary = build_summary(day_trends.trends)
@@ -69,6 +72,10 @@ def _day_reply(text, day_trends, today, country):
         trends = category_trends(day_trends.trends, category)
         detail = messages.detail_message(category, trends, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
+    if messages.is_ideas(text):
+        ideas = pick_ideas(day_trends.trends)
+        shown = messages.ideas_message(ideas, business, day_trends.data_date, today, country)
+        return Reply(shown, telegram.remove_keyboard())
     trend = messages.find_trend(text, day_trends.trends)
     if trend is not None:
         detail = messages.trend_detail_message(trend, day_trends.data_date, today, country)
@@ -76,23 +83,25 @@ def _day_reply(text, day_trends, today, country):
     return _summary_reply(text, day_trends, today, country)
 
 
-def reply_for(text, store, country, open_url, sleep, now):
+def reply_for(text, store, country, business, open_url, sleep, now):
     """Decide la respuesta: texto, teclado y si va con formato HTML."""
     if text.strip() == "/start":
         return Reply(messages.start_message(country), telegram.today_keyboard())
     if messages.is_cancel(text):
         return Reply(textos.CANCELLED, telegram.remove_keyboard())
+    if messages.is_ideas(text) and not business:
+        return Reply(messages.no_business_message(), telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)
     if day_trends is None:
         return Reply(messages.no_data_message())
-    return _day_reply(text, day_trends, _today(now), country)
+    return _day_reply(text, day_trends, _today(now), country, business)
 
 
-def handle_update(update, token, store, country, open_url, sleep, now):
+def handle_update(update, token, store, country, business, open_url, sleep, now):
     """Responde un mensaje con texto; los demás no reciben respuesta."""
     if update.text is None or update.chat_id is None:
         return
-    reply = reply_for(update.text, store, country, open_url, sleep, now)
+    reply = reply_for(update.text, store, country, business, open_url, sleep, now)
     request = telegram.build_send_message_request(
         token, update.chat_id, reply.text, reply.keyboard, reply.html
     )
@@ -117,9 +126,9 @@ def _next_update(token, offset, open_url, sleep):
     return telegram.parse_update(results[0]) if results else None
 
 
-def _handle_safely(update, token, store, country, open_url, sleep, now):
+def _handle_safely(update, token, store, country, business, open_url, sleep, now):
     try:
-        handle_update(update, token, store, country, open_url, sleep, now)
+        handle_update(update, token, store, country, business, open_url, sleep, now)
     except telegram.TokenRejected:
         raise
     except telegram.TelegramError as error:
@@ -128,7 +137,7 @@ def _handle_safely(update, token, store, country, open_url, sleep, now):
         logger.warning(textos.BOT_UPDATE_FAILED.format(error=type(error).__name__))
 
 
-def run_bot(token, store, country, open_url, sleep, now, max_updates=None):
+def run_bot(token, store, country, business, open_url, sleep, now, max_updates=None):
     """Ciclo de mensajes. `max_updates` solo sirve para que las pruebas terminen."""
     telegram.call(telegram.build_get_me_request(token), open_url, sleep)
     started_at = int(_current_time(now).timestamp())
@@ -143,14 +152,14 @@ def run_bot(token, store, country, open_url, sleep, now, max_updates=None):
         if _is_old(update, started_at):
             logger.info(textos.BOT_OLD_MESSAGE_IGNORED)
             continue
-        _handle_safely(update, token, store, country, open_url, sleep, now)
+        _handle_safely(update, token, store, country, business, open_url, sleep, now)
 
 
-def _serve(token, country, open_url, sleep):
+def _serve(token, country, business, open_url, sleep):
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     store = CaptureStore(DB_PATH)
     try:
-        run_bot(token, store, country, open_url, sleep, None)
+        run_bot(token, store, country, business, open_url, sleep, None)
     finally:
         store.close()
 
@@ -160,8 +169,9 @@ def main(env_path=None, argv=(), open_url=urllib.request.urlopen, sleep=time.sle
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     try:
         path = env_path or ENV_PATH
-        _serve(load_token(path), load_country(path), open_url, sleep)
-    except (MissingToken, UnsupportedCountry, telegram.TelegramError) as error:
+        token, country, business = load_token(path), load_country(path), load_business(path)
+        _serve(token, country, business, open_url, sleep)
+    except (MissingToken, UnsupportedCountry, BusinessTooLong, telegram.TelegramError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
