@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Aprobada.
+Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
 
 ## Problema
 
