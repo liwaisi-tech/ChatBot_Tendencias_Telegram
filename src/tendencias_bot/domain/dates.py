@@ -16,7 +16,7 @@ class UpcomingDate:
 
 
 def pick_dates(dates, country: str, today: date) -> list[UpcomingDate]:
-    """Las fechas del país entre hoy y hoy más su aviso (máximo 3); si son menos de 2, se completa."""
+    """Las del país entre hoy y hoy más su aviso (máximo 3); si son menos de 2, se completa."""
     upcoming = sorted(
         (
             item
