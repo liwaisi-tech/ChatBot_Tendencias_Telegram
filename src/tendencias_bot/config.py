@@ -1,4 +1,4 @@
-"""Lectura del token de Telegram desde el archivo .env.
+"""Lectura del token de Telegram y del país (PAIS) desde el archivo .env.
 
 No se admiten comentarios después del valor: `CLAVE=valor # nota` guarda toda la línea.
 """
