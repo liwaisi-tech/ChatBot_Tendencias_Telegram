@@ -1,5 +1,6 @@
 """Fechas que vienen: las del país que caen dentro de su aviso, de 2 a 3."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -15,7 +16,7 @@ class UpcomingDate:
     notice_days: int
 
 
-def pick_dates(dates, country: str, today: date) -> list[UpcomingDate]:
+def pick_dates(dates: Iterable[UpcomingDate], country: str, today: date) -> list[UpcomingDate]:
     """Las del país entre hoy y hoy más su aviso (máximo 3); si son menos de 2, se completa."""
     upcoming = sorted(
         (

@@ -94,13 +94,14 @@ def reply_for(text, store, country, business, open_url, sleep, now):
     if messages.is_ideas(text) and not business:
         return Reply(messages.no_business_message(), telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)
+    today = _today(now)
     if day_trends is None and messages.is_ideas(text):
-        dates = pick_dates(DATES, country, _today(now))
-        shown = messages.ideas_without_data_message(dates, business, _today(now))
+        dates = pick_dates(DATES, country, today)
+        shown = messages.ideas_without_data_message(dates, business, today)
         return Reply(shown, telegram.remove_keyboard())
     if day_trends is None:
         return Reply(messages.no_data_message())
-    return _day_reply(text, day_trends, _today(now), country, business)
+    return _day_reply(text, day_trends, today, country, business)
 
 
 def handle_update(update, token, store, country, business, open_url, sleep, now):
