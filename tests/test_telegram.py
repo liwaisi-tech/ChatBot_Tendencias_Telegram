@@ -136,7 +136,7 @@ def test_html_messages_carry_the_parse_mode_and_no_link_preview():
 
 
 def test_call_returns_the_parsed_response_with_a_40_second_timeout():
-    network, _, attempt = run([fixture_bytes("telegram_get_updates_doc_2026-12-07.json")])
+    network, _, attempt = run([fixture_bytes("telegram_get_updates_2026-12-27.json")])
     data = attempt()
     assert data["result"][0]["update_id"] == 100000001
     assert network.timeouts == [40]
@@ -151,14 +151,14 @@ def test_call_retries_network_errors_twice_with_growing_waits_then_fails():
 
 
 def test_call_retries_http_protocol_errors_as_network_errors():
-    body = fixture_bytes("telegram_send_message_doc_2026-12-07.json")
+    body = fixture_bytes("telegram_send_message_2026-12-27.json")
     network, sleep, attempt = run([http.client.RemoteDisconnected("x"), body])
     assert attempt()["ok"] is True
     assert sleep.calls == [2]
 
 
 def test_call_retries_a_server_error_and_then_succeeds():
-    body = fixture_bytes("telegram_send_message_doc_2026-12-07.json")
+    body = fixture_bytes("telegram_send_message_2026-12-27.json")
     network, sleep, attempt = run([http_error(502), body])
     assert attempt()["ok"] is True
     assert len(network.requests) == 2
@@ -183,7 +183,7 @@ def test_call_does_not_retry_other_client_errors():
 
 
 def test_call_rejects_an_answer_with_ok_false():
-    network, _, attempt = run([fixture_bytes("telegram_unauthorized_doc_2026-12-07.json")])
+    network, _, attempt = run([fixture_bytes("telegram_unauthorized_2026-12-27.json")])
     with pytest.raises(TelegramError):
         attempt()
     assert len(network.requests) == 1
@@ -196,7 +196,7 @@ def test_call_rejects_a_body_that_is_not_json():
 
 
 def test_parse_update_reads_a_text_message():
-    data = json.loads(fixture_bytes("telegram_get_updates_doc_2026-12-07.json"))
+    data = json.loads(fixture_bytes("telegram_get_updates_2026-12-27.json"))
     update = parse_update(data["result"][0])
     assert (update.update_id, update.chat_id, update.text) == (
         100000001,
@@ -216,7 +216,7 @@ def test_parse_update_ignores_messages_without_text():
 
 
 def test_parse_update_reads_the_date_of_the_message():
-    data = json.loads(fixture_bytes("telegram_get_updates_doc_2026-12-07.json"))
+    data = json.loads(fixture_bytes("telegram_get_updates_2026-12-27.json"))
     assert parse_update(data["result"][0]).date == 1796644800
 
 
@@ -236,7 +236,7 @@ def test_parse_update_has_no_date_when_the_message_does_not_bring_one():
         TimeoutError(TOKEN),
         http.client.RemoteDisconnected(TOKEN),
         http.client.IncompleteRead(b"x"),
-        fixture_bytes("telegram_unauthorized_doc_2026-12-07.json"),
+        fixture_bytes("telegram_unauthorized_2026-12-27.json"),
         b"<html>",
     ],
 )
