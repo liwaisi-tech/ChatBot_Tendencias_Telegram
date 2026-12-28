@@ -38,14 +38,14 @@ EXPORT_HELP = "Copia la última captura de cada fuente a tests/fixtures/ en vez 
 
 TODAY_BUTTON = "Tendencias de hoy"
 START = (
-    "¡Hola! 👋 Te cuento de qué habla Colombia hoy, según lo que más se busca en Google "
+    "¡Hola! 👋 Te cuento de qué habla {country} hoy, según lo que más se busca en Google "
     "en las últimas 24 horas.\n\n"
     "Toca «Tendencias de hoy» para ver el resumen por temas: noticias y política, "
     "deportes, entretenimiento, y ciencia y tecnología."
 )
 NO_DATA = "Hoy no tengo tendencias para mostrarte. 😕 Intenta de nuevo un poco más tarde."
 NO_OTHERS = "Hoy no hay tendencias de otros temas."
-DATE_LINE = "📅 Tendencias del {date}"
+DATE_LINE = "📅 Tendencias de {country} del {date}"
 STALE_NOTICE = "⚠️ Google no pudo entregar las tendencias de hoy. Te muestro las del {date}."
 CATEGORY_LINE = "{emoji} {name} ({total})"
 NO_TRENDS = "sin tendencias hoy"
@@ -65,7 +65,9 @@ SEE_MORE = "🔎 ver más"
 SEE_MORE_LINK = '  <a href="{url}">{text}</a>'
 HEADLINE_LINE = "  📰 {title} — {source}"
 HEADLINE_LINE_NO_SOURCE = "  📰 {title}"
-NEWS_SEARCH_URL = "https://news.google.com/search?q={query}&hl=es-419&gl=CO&ceid=CO:es-419"
+NEWS_SEARCH_URL = (
+    "https://news.google.com/search?q={query}&hl=es-419&gl={country}&ceid={country}:es-419"
+)
 MILLION_ONE = "1 millón+"
 MILLIONS = "{count} millones+"
 THOUSANDS = "{count} mil+"
@@ -93,6 +95,19 @@ CATEGORY_NAMES = {
     "science_tech": ("🔬", "Ciencia y tecnología"),
 }
 
+COUNTRY_NAMES = {
+    "CO": "Colombia",
+    "PE": "Perú",
+    "CL": "Chile",
+    "VE": "Venezuela",
+    "AR": "Argentina",
+}
+UNSUPPORTED_COUNTRY = (
+    "El país que escribiste en PAIS (archivo .env) no está en la lista: «{value}». "
+    "Los valores admitidos son: {countries}. "
+    "Escribe solo el código de dos letras, por ejemplo PAIS=PE."
+)
+
 MISSING_TOKEN = (
     "No encontré el token de Telegram. Crea el archivo .env copiando .env.example "
     "y pega en TELEGRAM_BOT_TOKEN el token que te dio BotFather."
@@ -107,7 +122,9 @@ ENV_NOT_UTF8 = (
     "y revisa que TELEGRAM_BOT_TOKEN tenga el token de BotFather."
 )
 
-BOT_COMMAND_DESCRIPTION = "Pone a funcionar el bot de Telegram con las tendencias de Colombia."
+BOT_COMMAND_DESCRIPTION = (
+    "Pone a funcionar el bot de Telegram con las tendencias del país configurado."
+)
 BOT_STARTED = "El bot está en marcha. Escríbele en Telegram. Para detenerlo, pulsa Ctrl+C."
 BOT_STOPPED = "El bot se detuvo. ¡Hasta pronto!"
 BOT_UPDATE_FAILED = "No se pudo atender un mensaje ({error}). Se sigue con el siguiente."

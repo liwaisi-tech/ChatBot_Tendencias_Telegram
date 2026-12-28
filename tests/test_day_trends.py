@@ -42,8 +42,8 @@ class FakeGoogle:
 
     def __init__(self, internal, rss):
         self.scripts = {
-            google_trends.INTERNAL_URL: list(internal),
-            google_trends.RSS_URL: list(rss),
+            google_trends.build_internal_request("CO").full_url: list(internal),
+            google_trends.build_rss_request("CO").full_url: list(rss),
         }
         self.requested = []
 
@@ -60,7 +60,9 @@ def clock_at(day, hour=9):
 
 
 def too_many_requests():
-    return urllib.error.HTTPError(google_trends.INTERNAL_URL, 429, "Too Many", {}, None)
+    return urllib.error.HTTPError(
+        google_trends.build_internal_request("CO").full_url, 429, "Too Many", {}, None
+    )
 
 
 @pytest.fixture
@@ -69,7 +71,7 @@ def store(tmp_path):
 
 
 def load(store, google, now):
-    return get_day_trends(store, open_url=google, sleep=lambda seconds: None, now=now)
+    return get_day_trends(store, "CO", open_url=google, sleep=lambda seconds: None, now=now)
 
 
 def test_first_call_of_the_day_queries_page_then_rss_and_returns_the_trends(store):
@@ -77,7 +79,10 @@ def test_first_call_of_the_day_queries_page_then_rss_and_returns_the_trends(stor
 
     result = load(store, google, clock_at(2)).trends
 
-    assert google.requested == [google_trends.INTERNAL_URL, google_trends.RSS_URL]
+    assert google.requested == [
+        google_trends.build_internal_request("CO").full_url,
+        google_trends.build_rss_request("CO").full_url,
+    ]
     assert len(result) == 126
 
 
@@ -220,7 +225,10 @@ def test_when_the_rss_download_fails_the_trends_have_no_headlines(store, caplog)
     assert len(result.trends) == 126
     assert all(trend.headlines == () for trend in result.trends)
     assert textos.HEADLINES_UNAVAILABLE in [r.getMessage() for r in caplog.records]
-    assert google.requested == [google_trends.INTERNAL_URL, google_trends.RSS_URL]
+    assert google.requested == [
+        google_trends.build_internal_request("CO").full_url,
+        google_trends.build_rss_request("CO").full_url,
+    ]
 
 
 @pytest.mark.parametrize("body", [b"not xml at all", b"<rss><nochannel/></rss>"])

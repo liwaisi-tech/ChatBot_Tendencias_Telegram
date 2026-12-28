@@ -6,19 +6,20 @@ Este archivo es la única fuente de reglas para cualquier agente (Claude Code, A
 
 ## 1. Qué es este repositorio y en qué fase está
 
-Es un bot de Telegram que cuenta de qué habla Colombia hoy, a partir de las tendencias de búsqueda de Google Trends de las últimas 24 horas.
+Es un bot de Telegram que cuenta de qué habla un país hoy (Colombia por defecto), a partir de las tendencias de búsqueda de Google Trends de las últimas 24 horas.
 Funcionalidad 1: un resumen corto por categorías: Noticias y política, Deportes, Entretenimiento, y Ciencia y tecnología.
 Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
 Corre gratis en el computador de una persona (localhost, sin Docker).
+El país se elige con `PAIS` en `.env`: CO (por defecto), PE, CL, VE o AR.
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
-**Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). También se puede pedir una sola tendencia por su nombre (spec 005). El bot ignora los mensajes que llegan mientras está apagado (spec 003). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**
+**Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). También se puede pedir una sola tendencia por su nombre (spec 005). El bot ignora los mensajes que llegan mientras está apagado (spec 003). El país es configurable con `PAIS` en `.env` (spec 006). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**
 
 Fuente de datos (decisión de la spec 001, 2026-12-07: opción B):
-- Opción B, en uso: página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`), que trae las tendencias dentro del HTML, en el bloque `ds:0`, con la categoría de Google. No está documentada y puede cambiar. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
+- Opción B, en uso: página de "Tendencias actuales" de Google Trends (`https://trends.google.com/trending?geo=CO&hl=es-419&hours=24`, con el código de `PAIS` en `geo`), que trae las tendencias dentro del HTML, en el bloque `ds:0`, con la categoría de Google. No está documentada y puede cambiar. El servicio batchexecute `i0OFE` ya no responde (permiso negado desde noviembre de 2026).
 - RSS de Google Trends: trae titulares, sin categoría, y solo de unas 10 tendencias por día. El detalle los usa solo si son del mismo día que la página.
-- Enlace «ver más» del detalle: búsqueda en Google Noticias Colombia armada con el término. La abre la persona; el bot no la consulta.
-- Opción A, respaldo sin probar: secciones de Google Noticias Colombia por RSS, cruzadas con las tendencias. Solo entra si la opción B deja de funcionar.
+- Enlace «ver más» del detalle: búsqueda en Google Noticias del país configurado armada con el término. La abre la persona; el bot no la consulta.
+- Opción A, respaldo sin probar: secciones de Google Noticias del país por RSS, cruzadas con las tendencias. Solo entra si la opción B deja de funcionar.
 
 Fuera de alcance por ahora: cualquier despliegue en un servidor.
 
@@ -75,11 +76,11 @@ Costo:
 
 Consultas a Google:
 - Una consulta por fuente y por día, compartida por todas las personas.
-- Hoy son 2 consultas por día: la página de tendencias de Google Trends y el RSS de Google Trends.
+- Hoy son 2 consultas por día y por país configurado (`PAIS`): la página de tendencias de Google Trends y el RSS de Google Trends, con `geo` igual al código del país.
 - Si la opción B se descarta, se deja de consultar la página de tendencias y entra la opción A: RSS de Google Trends más 4 secciones de Google Noticias, 5 consultas por día.
 - Las consultas van una tras otra, nunca en paralelo.
 - La primera pregunta del día dispara la descarga, solo si nadie consultó antes ese día. Si nadie pregunta, no se consulta nada.
-- Cada respuesta se guarda en SQLite, una tabla por fuente, y sirve de caché por 24 horas.
+- Cada respuesta se guarda en SQLite, una tabla por fuente con la columna `country`, y sirve de caché por 24 horas para ese país.
 - Prohibidos los procesos programados (cron) y el sondeo periódico para traer datos.
 
 Telegram:

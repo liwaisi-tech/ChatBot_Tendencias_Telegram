@@ -36,15 +36,19 @@ def trend_line(trend: Trend) -> str:
     return f"• {trend.term} ({format_volume(trend.volume)})"
 
 
-def header_lines(data_date: date, today: date) -> list[str]:
-    lines = [textos.DATE_LINE.format(date=format_date(data_date))]
+def country_name(country: str) -> str:
+    return textos.COUNTRY_NAMES[country]
+
+
+def header_lines(data_date: date, today: date, country: str) -> list[str]:
+    lines = [textos.DATE_LINE.format(country=country_name(country), date=format_date(data_date))]
     if data_date != today:
         lines.insert(0, textos.STALE_NOTICE.format(date=format_date(data_date)))
     return lines
 
 
-def summary_message(summary: Summary, data_date: date, today: date) -> str:
-    lines = header_lines(data_date, today)
+def summary_message(summary: Summary, data_date: date, today: date, country: str) -> str:
+    lines = header_lines(data_date, today, country)
     for item in summary.categories:
         emoji, name = textos.CATEGORY_NAMES[item.category.value]
         lines += ["", textos.CATEGORY_LINE.format(emoji=emoji, name=name, total=item.total)]
@@ -55,8 +59,8 @@ def summary_message(summary: Summary, data_date: date, today: date) -> str:
     return "\n".join(lines)
 
 
-def others_message(summary: Summary, data_date: date, today: date) -> str:
-    header = "\n".join(header_lines(data_date, today))
+def others_message(summary: Summary, data_date: date, today: date, country: str) -> str:
+    header = "\n".join(header_lines(data_date, today, country))
     if not summary.others:
         return f"{header}\n\n{textos.NO_OTHERS}"
     lines = [trend_line(trend) for trend in summary.others]
@@ -74,8 +78,8 @@ def no_data_message() -> str:
     return textos.NO_DATA
 
 
-def start_message() -> str:
-    return textos.START
+def start_message(country: str) -> str:
+    return textos.START.format(country=country_name(country))
 
 
 def _plain(text: str) -> str:
@@ -122,27 +126,30 @@ def headline_line(headline: Headline) -> str:
     )
 
 
-def news_url(term: str) -> str:
-    return textos.NEWS_SEARCH_URL.format(query=urllib.parse.quote_plus(term))
+def news_url(term: str, country: str) -> str:
+    query = urllib.parse.quote_plus(term)
+    return textos.NEWS_SEARCH_URL.format(query=query, country=country)
 
 
-def _trend_block(trend: Trend) -> list[str]:
+def _trend_block(trend: Trend, country: str) -> list[str]:
     lines = [html.escape(trend_line(trend))]
     if trend.headlines:
         lines.append(headline_line(trend.headlines[0]))
-    link = html.escape(news_url(trend.term))
+    link = html.escape(news_url(trend.term, country))
     lines.append(textos.SEE_MORE_LINK.format(url=link, text=textos.SEE_MORE))
     return lines
 
 
-def detail_message(category: BotCategory, trends: list[Trend], data_date: date, today: date) -> str:
-    header = [html.escape(line) for line in header_lines(data_date, today)]
+def detail_message(
+    category: BotCategory, trends: list[Trend], data_date: date, today: date, country: str
+) -> str:
+    header = [html.escape(line) for line in header_lines(data_date, today, country)]
     emoji, name = textos.CATEGORY_NAMES[category.value]
     title = textos.CATEGORY_LINE.format(emoji=emoji, name=name, total=len(trends))
     head = [*header, "", title]
     if not trends:
         return "\n".join([*head, textos.NO_TRENDS])
-    blocks = [_trend_block(trend) for trend in trends[:DETAIL_SIZE]]
+    blocks = [_trend_block(trend, country) for trend in trends[:DETAIL_SIZE]]
     for shown in range(len(blocks), -1, -1):
         lines = [line for block in blocks[:shown] for line in block]
         if shown < len(trends):
@@ -160,14 +167,16 @@ def find_trend(text: str, trends) -> Trend | None:
     return sort_by_volume(matches)[0] if matches else None
 
 
-def trend_detail_message(trend: Trend, data_date: date, today: date) -> str:
-    header = [html.escape(line) for line in header_lines(data_date, today)]
-    return "\n".join([*header, "", *_trend_block(trend)])
+def trend_detail_message(trend: Trend, data_date: date, today: date, country: str) -> str:
+    header = [html.escape(line) for line in header_lines(data_date, today, country)]
+    return "\n".join([*header, "", *_trend_block(trend, country)])
 
 
-def not_found_message(text: str, summary: Summary, data_date: date, today: date) -> str:
+def not_found_message(
+    text: str, summary: Summary, data_date: date, today: date, country: str
+) -> str:
     shown = text.strip()
     if len(shown) > NOT_FOUND_TEXT_SIZE:
         shown = shown[:NOT_FOUND_TEXT_SIZE] + "…"
     notice = textos.NOT_FOUND.format(text=shown)
-    return f"{notice}\n\n{summary_message(summary, data_date, today)}"
+    return f"{notice}\n\n{summary_message(summary, data_date, today, country)}"

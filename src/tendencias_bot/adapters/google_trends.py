@@ -14,8 +14,8 @@ import xml.etree.ElementTree as ET
 
 from tendencias_bot.domain.trend import Headline, Trend
 
-INTERNAL_URL = "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
-RSS_URL = "https://trends.google.com/trending/rss?geo=CO"
+_PAGE_URL = "https://trends.google.com/trending?geo={country}&hl=es-419&hours=24"
+_RSS_URL = "https://trends.google.com/trending/rss?geo={country}"
 
 TIMEOUT_SECONDS = 15
 RETRY_WAITS = (2, 4)
@@ -51,12 +51,12 @@ class StructureChanged(Exception):
     """La página de Google ya no tiene la forma que esperamos."""
 
 
-def build_internal_request():
-    return urllib.request.Request(INTERNAL_URL, method="GET")
+def build_internal_request(country):
+    return urllib.request.Request(_PAGE_URL.format(country=country), method="GET")
 
 
-def build_rss_request():
-    return urllib.request.Request(RSS_URL, method="GET")
+def build_rss_request(country):
+    return urllib.request.Request(_RSS_URL.format(country=country), method="GET")
 
 
 def download(request, open_url=urllib.request.urlopen, sleep=time.sleep):

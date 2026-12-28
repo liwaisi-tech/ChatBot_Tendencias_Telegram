@@ -41,7 +41,10 @@ def test_the_first_message_of_the_day_queries_google_twice_and_the_next_none(sto
     )
 
     start(internet, store, max_updates=1)
-    assert internet.google_requests == [google_trends.INTERNAL_URL, google_trends.RSS_URL]
+    assert internet.google_requests == [
+        google_trends.build_internal_request("CO").full_url,
+        google_trends.build_rss_request("CO").full_url,
+    ]
     internet.telegram["getMe"] = [GET_ME]
     internet.telegram["getUpdates"] = [updates_body(2)]
     start(internet, store, max_updates=1)
@@ -67,7 +70,7 @@ def test_each_message_gets_exactly_one_reply_and_the_loop_asks_one_update_at_a_t
                for r in internet.sent("getUpdates")[:3]]  # fmt: skip
     assert [q["limit"] for q in queries] == [["1"], ["1"], ["1"]]
     assert [q["offset"][0] for q in queries][1:] == ["11", "12"]
-    assert internet.sent_texts()[0] == messages.start_message()
+    assert internet.sent_texts()[0] == messages.start_message("CO")
 
 
 def test_the_reply_goes_to_the_chat_that_wrote(store):
@@ -183,7 +186,7 @@ def test_when_getupdates_fails_the_bot_logs_waits_and_answers_the_next_update(st
     waits = []
 
     with caplog.at_level(logging.DEBUG):
-        bot.run_bot(TOKEN, store, internet, waits.append, at_day(), max_updates=1)
+        bot.run_bot(TOKEN, store, "CO", internet, waits.append, at_day(), max_updates=1)
 
     assert len(internet.sent("sendMessage")) == 1
     assert any(record.levelno >= logging.WARNING for record in caplog.records)

@@ -1,6 +1,14 @@
 import pytest
 
-from tendencias_bot.config import ENV_PATH, MissingToken, load_token
+from tendencias_bot import textos
+from tendencias_bot.config import (
+    ENV_PATH,
+    SUPPORTED_COUNTRIES,
+    MissingToken,
+    UnsupportedCountry,
+    load_country,
+    load_token,
+)
 
 TOKEN = "123456:FAKE-token-for-tests"
 
@@ -67,3 +75,37 @@ def test_a_file_that_is_not_utf8_raises_missing_token_without_context(tmp_path):
     assert "\\xff" not in str(caught.value)
     assert caught.value.__context__ is None
     assert caught.value.__cause__ is None
+
+
+def test_without_the_country_line_the_country_is_colombia(tmp_path):
+    assert load_country(write_env(tmp_path, f"TELEGRAM_BOT_TOKEN={TOKEN}\n")) == "CO"
+
+
+def test_without_an_env_file_the_country_is_colombia(tmp_path):
+    assert load_country(tmp_path / "missing.env") == "CO"
+
+
+@pytest.mark.parametrize("line", ["PAIS=", "PAIS=   ", 'PAIS=""', "PAIS = ''"])
+def test_an_empty_country_is_colombia_without_an_error(tmp_path, line):
+    assert load_country(write_env(tmp_path, f"{line}\n")) == "CO"
+
+
+@pytest.mark.parametrize("value", ["PE", "pe", " PE ", '"PE"', "'pe'"])
+def test_the_country_is_cleaned_and_upper_cased(tmp_path, value):
+    assert load_country(write_env(tmp_path, f"PAIS={value}\n")) == "PE"
+
+
+@pytest.mark.parametrize("value", ["XX", "COL", "Peru", "12"])
+def test_an_unsupported_country_raises_a_message_listing_the_valid_ones(tmp_path, value):
+    with pytest.raises(UnsupportedCountry) as caught:
+        load_country(write_env(tmp_path, f"PAIS={value}\n"))
+
+    message = str(caught.value)
+    for code, name in textos.COUNTRY_NAMES.items():
+        assert f"{code} {name}" in message
+    assert "PAIS=PE" in message
+
+
+def test_the_supported_countries_are_the_five_of_the_spec():
+    assert SUPPORTED_COUNTRIES == ("CO", "PE", "CL", "VE", "AR")
+    assert textos.COUNTRY_NAMES["PE"] == "Perú"

@@ -3,7 +3,6 @@ import urllib.error
 
 import pytest
 
-from tendencias_bot.adapters import google_trends
 from tendencias_bot.adapters.google_trends import (
     DownloadFailed,
     RateLimited,
@@ -63,7 +62,7 @@ def too_many_requests(url="https://example.test"):
 def test_download_returns_body_and_one_request_when_it_works():
     network = FakeNetwork([b"example body"])
 
-    body, http_requests = download(build_rss_request(), open_url=network, sleep=FakeSleep())
+    body, http_requests = download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert body == b"example body"
     assert http_requests == 1
@@ -73,7 +72,7 @@ def test_download_retries_twice_with_growing_waits_then_works():
     network = FakeNetwork([network_error(), TimeoutError(), b"example body"])
     sleep = FakeSleep()
 
-    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+    body, http_requests = download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert body == b"example body"
     assert http_requests == 3
@@ -86,7 +85,7 @@ def test_download_fails_after_three_failed_attempts():
     sleep = FakeSleep()
 
     with pytest.raises(DownloadFailed):
-        download(build_rss_request(), open_url=network, sleep=sleep)
+        download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert len(network.requests) == 3
     assert sleep.calls == [2, 4]
@@ -97,7 +96,7 @@ def test_download_does_not_retry_on_429():
     sleep = FakeSleep()
 
     with pytest.raises(RateLimited):
-        download(build_rss_request(), open_url=network, sleep=sleep)
+        download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert len(network.requests) == 1
     assert sleep.calls == []
@@ -112,7 +111,7 @@ def test_download_does_not_retry_on_4xx_other_than_429():
     sleep = FakeSleep()
 
     with pytest.raises(DownloadFailed):
-        download(build_rss_request(), open_url=network, sleep=sleep)
+        download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert len(network.requests) == 1
     assert sleep.calls == []
@@ -122,7 +121,7 @@ def test_download_retries_on_5xx_like_a_network_error():
     network = FakeNetwork([http_error(503), http_error(503), b"example body"])
     sleep = FakeSleep()
 
-    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+    body, http_requests = download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert body == b"example body"
     assert http_requests == 3
@@ -132,13 +131,13 @@ def test_download_retries_on_5xx_like_a_network_error():
 def test_download_passes_a_fifteen_second_timeout():
     network = FakeNetwork([b"example body"])
 
-    download(build_rss_request(), open_url=network, sleep=FakeSleep())
+    download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert network.timeouts == [15]
 
 
 def test_internal_request_is_a_get_of_the_trending_page_for_colombia_last_24_hours():
-    request = build_internal_request()
+    request = build_internal_request("CO")
 
     assert request.get_method() == "GET"
     assert request.full_url == "https://trends.google.com/trending?geo=CO&hl=es-419&hours=24"
@@ -146,15 +145,15 @@ def test_internal_request_is_a_get_of_the_trending_page_for_colombia_last_24_hou
 
 
 def test_rss_request_uses_the_rss_url_with_get():
-    request = build_rss_request()
+    request = build_rss_request("CO")
 
     assert request.get_method() == "GET"
-    assert request.full_url == google_trends.RSS_URL
+    assert request.full_url == "https://trends.google.com/trending/rss?geo=CO"
 
 
 @pytest.mark.parametrize("build", [build_internal_request, build_rss_request])
 def test_requests_do_not_set_a_user_agent(build):
-    headers = {name.lower() for name in build().headers}
+    headers = {name.lower() for name in build("CO").headers}
 
     assert "user-agent" not in headers
 
@@ -171,7 +170,7 @@ def test_download_retries_a_dropped_connection_and_then_works(dropped):
     network = FakeNetwork([dropped, dropped, b"example body"])
     sleep = FakeSleep()
 
-    body, http_requests = download(build_rss_request(), open_url=network, sleep=sleep)
+    body, http_requests = download(build_rss_request("CO"), open_url=network, sleep=sleep)
 
     assert body == b"example body"
     assert http_requests == 3
@@ -183,7 +182,7 @@ def test_download_fails_after_three_dropped_connections(dropped):
     network = FakeNetwork([dropped, dropped, dropped])
 
     with pytest.raises(DownloadFailed):
-        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+        download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert len(network.requests) == 3
 
@@ -192,7 +191,7 @@ def test_download_failed_reports_one_attempt_for_a_4xx():
     network = FakeNetwork([http_error(403)])
 
     with pytest.raises(DownloadFailed) as caught:
-        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+        download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert caught.value.attempts == 1
 
@@ -201,7 +200,7 @@ def test_download_failed_reports_three_attempts_after_three_network_errors():
     network = FakeNetwork([network_error(), network_error(), network_error()])
 
     with pytest.raises(DownloadFailed) as caught:
-        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+        download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert caught.value.attempts == 3
 
@@ -210,6 +209,15 @@ def test_rate_limited_reports_the_real_attempts_when_429_comes_after_a_retry():
     network = FakeNetwork([http_error(500), too_many_requests()])
 
     with pytest.raises(RateLimited) as caught:
-        download(build_rss_request(), open_url=network, sleep=FakeSleep())
+        download(build_rss_request("CO"), open_url=network, sleep=FakeSleep())
 
     assert caught.value.attempts == 2
+
+
+def test_the_requests_for_peru_use_geo_pe_and_never_geo_co():
+    page = build_internal_request("PE")
+    rss = build_rss_request("PE")
+
+    assert page.full_url == "https://trends.google.com/trending?geo=PE&hl=es-419&hours=24"
+    assert rss.full_url == "https://trends.google.com/trending/rss?geo=PE"
+    assert "geo=CO" not in page.full_url + rss.full_url

@@ -104,6 +104,6 @@ def test_each_message_sends_one_reply_and_google_is_queried_twice_a_day(store):
 def test_the_reply_for_cancel_needs_no_google_data(store):
     internet = FakeInternet({})
 
-    reply = bot.reply_for("cancelar", store, internet, no_sleep, at_day())
+    reply = bot.reply_for("cancelar", store, "CO", internet, no_sleep, at_day())
 
     assert reply == bot.Reply(textos.CANCELLED, telegram.remove_keyboard())
