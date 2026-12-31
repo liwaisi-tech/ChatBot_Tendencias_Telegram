@@ -23,7 +23,7 @@ El texto para pegar en el chat de IA es la especificación 008.
 - Detectar tragedias o crímenes con código.
 - Cambiar el negocio desde Telegram: se cambia en `.env` y se vuelve a arrancar el bot.
 - Mostrar titulares o enlaces «ver más» en las ideas.
-- Fechas de pago (quincena y fin de mes): no hay fuente de que sean días de pago en los 6 países, y le quitan cupos a las fechas comerciales. Las únicas excepciones son las dos Quincenas de México (15 de enero y 15 de diciembre de 2027), que sí están en la lista.
+- Fechas de pago (quincena y fin de mes): no hay fuente de que sean días de pago en estos países, y le quitan cupos a las fechas comerciales. Las únicas excepciones son las dos Quincenas de México (15 de enero y 15 de diciembre de 2027), que sí están en la lista.
 - Fechas calculadas con reglas (por ejemplo «tercer domingo de octubre»): las fechas se escriben una por una.
 - Notas por fecha: el nombre de la fecha basta.
 - El calendario escolar B (agosto) y las fechas de 2028.
@@ -96,6 +96,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - Regreso a clases VE: regreso oficial después de Navidad, cronograma escolar 2026-2027.
 - Regreso a clases PE y CL: año escolar 2027 de cada país.
 - Día del Padre CL: se celebra el domingo 20, aunque la fecha legal sea el 19.
+- Fechas de México (MX): las dio la responsable el 31 de diciembre de 2026.
 
 ## Criterios de aceptación
 
