@@ -27,3 +27,9 @@ La página está recortada al bloque `<script class="ds:0">`.
 
 - `trends_internal_MX_2026-12-31.html`: página de «Tendencias actuales» de México (`geo=MX&hl=es-419&hours=24`).
 - `trends_rss_MX_2026-12-31.xml`: RSS de Google Trends de México (`geo=MX`).
+
+## Captura de la noche del 27 de diciembre (spec 007, C2b)
+
+- `trends_internal_CO_2026-12-27_noche.html`: página de «Tendencias actuales» de Colombia capturada el 2026-12-27 a las 20:24 (hora de Bogotá), página completa sin recortar.
+  Es la captura que el bot realmente usó el 27 y el 28 de diciembre.
+  Existe porque Google cambió la categoría de «decreto» de 10 a 3 ese mismo día (la captura de la mañana, `trends_internal_CO_2026-12-27.html`, tiene 10), y «hezbolá» tiene 11: el filtro por categoría no los saca, así que se prueba la lista de palabras.
