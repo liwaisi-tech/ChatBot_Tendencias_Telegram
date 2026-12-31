@@ -3,6 +3,7 @@
 ## Estado
 
 Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
+Ajuste del 31 de diciembre de 2026 (México): Aprobado por la responsable el 2026-12-31.
 
 ## Problema
 
@@ -22,7 +23,7 @@ El texto para pegar en el chat de IA es la especificación 008.
 - Detectar tragedias o crímenes con código.
 - Cambiar el negocio desde Telegram: se cambia en `.env` y se vuelve a arrancar el bot.
 - Mostrar titulares o enlaces «ver más» en las ideas.
-- Fechas de pago (quincena y fin de mes): no hay fuente de que sean días de pago en los 5 países, y le quitan cupos a las fechas comerciales.
+- Fechas de pago (quincena y fin de mes): no hay fuente de que sean días de pago en estos países, y le quitan cupos a las fechas comerciales. Las únicas excepciones son las dos Quincenas de México (15 de enero y 15 de diciembre de 2027), que sí están en la lista.
 - Fechas calculadas con reglas (por ejemplo «tercer domingo de octubre»): las fechas se escriben una por una.
 - Notas por fecha: el nombre de la fecha basta.
 - El calendario escolar B (agosto) y las fechas de 2028.
@@ -49,7 +50,7 @@ Negocio: panadería de barrio en Yopal
 
 ## Lista de fechas
 
-Las fechas van escritas una por una, en este orden, hasta el 31 de diciembre de 2027. «Países» vacío quiere decir los 5. «Aviso» es cuántos días antes empieza a salir la fecha: 42 (6 semanas) para las fechas grandes y 21 (3 semanas) para el resto.
+Las fechas van escritas una por una, en este orden, hasta el 31 de diciembre de 2027. «Países» vacío quiere decir los 6. «Aviso» es cuántos días antes empieza a salir la fecha: 42 (6 semanas) para las fechas grandes y 21 (3 semanas) para el resto.
 
 | Fecha | Nombre | Países | Aviso |
 |---|---|---|---|
@@ -58,21 +59,33 @@ Las fechas van escritas una por una, en este orden, hasta el 31 de diciembre de 
 | 2026-12-31 | Fin de año | | 21 |
 | 2027-01-01 | Año Nuevo | | 21 |
 | 2027-01-06 | Día de Reyes | | 21 |
+| 2027-01-07 | Regreso a clases | MX | 42 |
 | 2027-01-11 | Regreso a clases | VE | 42 |
+| 2027-01-15 | Quincena | MX | 21 |
 | 2027-01-25 | Regreso a clases | CO | 42 |
-| 2027-02-14 | San Valentín | PE, CL, VE, AR | 42 |
+| 2027-02-02 | Día de la Candelaria | MX | 21 |
+| 2027-02-14 | San Valentín | PE, CL, VE, AR, MX | 42 |
 | 2027-03-01 | Regreso a clases | AR | 42 |
 | 2027-03-03 | Regreso a clases | CL | 42 |
 | 2027-03-08 | Día de la Mujer | | 21 |
 | 2027-03-08 | Regreso a clases | PE | 42 |
 | 2027-03-25 | Semana Santa | | 21 |
+| 2027-04-30 | Día del Niño | MX | 42 |
 | 2027-05-01 | Día del Trabajo | | 21 |
 | 2027-05-09 | Día de la Madre | CO, PE, CL, VE | 42 |
+| 2027-05-10 | Día de la Madre | MX | 42 |
+| 2027-05-15 | Día del Maestro | MX | 21 |
 | 2027-06-20 | Día del Padre | | 42 |
+| 2027-08-28 | Día de los Abuelos | MX | 21 |
+| 2027-09-15 | Noche Mexicana (Fiestas Patrias) | MX | 42 |
 | 2027-09-18 | Amor y Amistad | CO | 42 |
 | 2027-10-17 | Día de la Madre | AR | 42 |
 | 2027-10-31 | Halloween | CO, PE, CL, VE | 21 |
+| 2027-11-02 | Día de Muertos | MX | 21 |
 | 2027-11-26 | Black Friday | | 42 |
+| 2027-12-12 | Día de la Virgen de Guadalupe | MX | 42 |
+| 2027-12-15 | Quincena | MX | 21 |
+| 2027-12-16 | Inicio de las posadas | MX | 42 |
 | 2027-12-24 | Nochebuena | | 21 |
 | 2027-12-25 | Navidad | | 42 |
 | 2027-12-31 | Fin de año | | 21 |
@@ -83,6 +96,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - Regreso a clases VE: regreso oficial después de Navidad, cronograma escolar 2026-2027.
 - Regreso a clases PE y CL: año escolar 2027 de cada país.
 - Día del Padre CL: se celebra el domingo 20, aunque la fecha legal sea el 19.
+- Fechas de México (MX): las dio la responsable el 31 de diciembre de 2026.
 
 ## Criterios de aceptación
 
@@ -222,6 +236,21 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - **Y** con `PAIS=AR` y hoy 10 de octubre de 2027 salen Día de la Madre (17 oct) y Black Friday (26 nov); Halloween no sale.
 - **Y** con `PAIS=CL` y hoy 1 de marzo de 2027 salen Regreso a clases (3 mar) y Día de la Mujer (8 mar).
 
+### C13b: Fechas de México en enero
+
+- **Dado** `PAIS=MX` y hoy 4 de enero de 2027
+- **Cuando** se eligen las fechas
+- **Entonces** salen Día de Reyes (6 ene), Regreso a clases (7 ene) y Quincena (15 ene).
+- **Y** San Valentín (14 feb) no sale, aunque está dentro de su aviso, porque solo caben 3.
+
+### C13c: Fechas de México en diciembre
+
+- **Dado** `PAIS=MX` y hoy 1 de diciembre de 2027
+- **Cuando** se eligen las fechas
+- **Entonces** salen Día de la Virgen de Guadalupe (12 dic), Quincena (15 dic) e Inicio de las posadas (16 dic).
+- **Y** Navidad (25 dic) no sale porque solo caben 3.
+- **Y** Nochebuena (24 dic) no sale porque está a 23 días y su aviso es de 21.
+
 ### C14: Forma de cada línea
 
 - **Dado** una fecha elegida
@@ -261,7 +290,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - El negocio se lee de `.env` con `config.py` y llega al bot como un parámetro obligatorio, igual que el país de la especificación 006. Las pruebas también lo leen de un `.env` de prueba. Aprobar esta especificación cuenta como la aprobación para agregar ese parámetro en las llamadas de las pruebas existentes, sin cambiar sus aserciones (AGENTS.md §3).
 - La clave queda en español (`RUBRO`), igual que `PAIS` en la especificación 006, porque la edita una persona no técnica.
 - El valor de `RUBRO` nunca se registra en el log: es un dato de la persona.
-- «Hoy» es el día en la hora de Bogotá para los 5 países, como en el resto del bot. En Chile y Argentina, entre la medianoche de allá y la de Bogotá, el día puede ir atrasado; se acepta (decidido el 2026-12-28).
+- «Hoy» es el día en la hora de Bogotá para los 6 países, como en el resto del bot. En Chile y Argentina, entre la medianoche de allá y la de Bogotá, el día puede ir atrasado; se acepta (decidido el 2026-12-28). En México pasa al revés: el día de Bogotá va una hora adelantado, y entre las 11 p. m. y la medianoche de allá ya es el día siguiente; se acepta (decidido el 2026-12-31).
 - La elección de las fechas es código del dominio (`domain/`), sin red: recibe la lista, el país y el día de hoy, y no importa nada de los adaptadores.
 
 ## Pruebas que cambian
@@ -275,6 +304,10 @@ Con el ajuste del 28 de diciembre de 2026 cambian estas pruebas, solo en el form
 - `tests/test_messages_ideas.py::test_old_data_keeps_the_stale_notice_first`
 - `tests/test_messages_ideas.py::test_fits_telegram_with_the_longest_business_and_long_terms`
 - `tests/test_bot_ideas.py::test_c7_without_data_the_ideas_say_there_are_no_trends`
+
+Con el ajuste del 31 de diciembre de 2026 (México) cambia esta prueba:
+
+- `tests/test_dates.py::test_c15_the_list_has_23_dates_up_to_the_end_of_2027` (pasa de 23 a 35 fechas).
 
 ## Decisiones
 
