@@ -229,6 +229,7 @@ Una palabra no reconocida es una que no es de relleno, no está en la tabla de t
 La responsable aprobó este cambio el 2026-12-31.
 
 - `tests/test_bot_ideas.py::test_c1b_a_phrase_with_ideas_is_not_the_command` comprueba que «dame ideas» no es el comando. Se reemplaza por la prueba de C3 («dame ideas» da el mismo mensaje que «ideas»).
+- `messages.is_ideas` se borra, porque la detección de la palabra «ideas» la reemplaza (AGENTS.md §9). Sus comprobaciones en `tests/test_messages_ideas.py` y `tests/test_telegram.py` pasan a la función nueva. La responsable lo aprobó el 2026-12-31.
 - Ninguna otra prueba existente cambia.
 
 ## Preguntas abiertas
