@@ -15,6 +15,7 @@ from tendencias_bot.domain.dates import UpcomingDate, pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.trend import Trend
 from tendencias_bot.fechas import DATES
+from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 from tendencias_bot.messages import (
     TELEGRAM_LIMIT,
     ideas_message,
@@ -59,7 +60,7 @@ def test_spec_example_with_the_real_fixture(business):
 
     dates = pick_dates(DATES, "CO", JAN_4)
 
-    message = ideas_message(pick_ideas(trends), dates, business, JAN_4, JAN_4, "CO")
+    message = ideas_message(pick_ideas(trends, BLOCKED_WORDS), dates, business, JAN_4, JAN_4, "CO")
 
     assert message == EXAMPLE
 
