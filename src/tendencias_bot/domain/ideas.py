@@ -10,7 +10,7 @@ from tendencias_bot.domain.trend import Trend
 IDEAS_SIZE = 5
 
 
-def _plain(text: str) -> str:
+def plain_text(text: str) -> str:
     """El texto en minúsculas y sin tildes."""
     decomposed = unicodedata.normalize("NFD", text.casefold())
     return "".join(char for char in decomposed if unicodedata.category(char) != "Mn")
@@ -18,7 +18,7 @@ def _plain(text: str) -> str:
 
 def _blocked_pattern(blocked_words):
     """Una expresión que encuentra cualquiera de las palabras, completa."""
-    words = "|".join(re.escape(_plain(word)) for word in blocked_words if word.strip())
+    words = "|".join(re.escape(plain_text(word)) for word in blocked_words if word.strip())
     return re.compile(rf"\b(?:{words})\b") if words else None
 
 
@@ -33,7 +33,7 @@ def pick_ideas(trends, blocked_words) -> list[Trend]:
         for trend in trends
         if trend.category_ids is not None
         and classify(trend) != BotCategory.NEWS_POLITICS
-        and not (blocked and blocked.search(_plain(trend.term)))
+        and not (blocked and blocked.search(plain_text(trend.term)))
     ]
     by_theme = {}
     for trend in sort_by_volume(eligible):
