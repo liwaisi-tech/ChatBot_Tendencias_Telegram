@@ -107,6 +107,8 @@ def reply_for(text, store, country, business, open_url, sleep, now):
         return Reply(messages.start_message(country), telegram.today_keyboard())
     if messages.is_cancel(text):
         return Reply(textos.CANCELLED, telegram.remove_keyboard())
+    if ideas_temas.is_topics_request(text):
+        return Reply(ideas_temas.topics_message(TOPICS), telegram.remove_keyboard())
     if ideas_temas.has_ideas_word(text) and not business:
         return Reply(messages.no_business_message(), telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)

@@ -30,6 +30,18 @@ def has_ideas_word(text: str) -> bool:
     return any(word in (textos.IDEAS_WORD, textos.IDEA_WORD) for word in _words(text))
 
 
+def is_topics_request(text: str) -> bool:
+    """El mensaje es solo «temas», sin importar mayúsculas ni espacios."""
+    return normalize(text) == textos.TOPICS_WORD
+
+
+def topics_message(table) -> str:
+    """La lista de temas que la persona puede pedir, tomada de la tabla."""
+    return "\n".join(
+        [textos.TOPICS_TITLE, *(topic.name for topic in table), "", textos.TOPICS_EXAMPLE]
+    )
+
+
 def _add_once(items: list, item) -> None:
     if item not in items:
         items.append(item)
