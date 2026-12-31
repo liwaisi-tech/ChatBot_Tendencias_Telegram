@@ -214,7 +214,7 @@ Una palabra no reconocida es una que no es de relleno, no está en la tabla de t
 - Sin dependencias nuevas. Las tildes se quitan con la normalización que ya existe en `domain/ideas.py`; no se agrega otra copia.
 - Lista cerrada de palabras, sin corrector: lo que no está en la tabla cae en C8.
 - Temas = categorías de Google, no las 4 secciones del bot (decidido el 2026-12-31).
-- Sin relleno con otros temas (decidido el 2026-12-31, por revisar).
+- Sin relleno con otros temas: si los temas pedidos suman menos de 5, no se completa con otros (decidido y confirmado el 2026-12-31).
 
 ## Restricciones de implementación
 
@@ -225,11 +225,11 @@ Una palabra no reconocida es una que no es de relleno, no está en la tabla de t
 
 ## Pruebas que cambian
 
-Necesitan la aprobación explícita de la responsable al aprobar esta especificación.
+La responsable aprobó este cambio el 2026-12-31.
 
 - `tests/test_bot_ideas.py::test_c1b_a_phrase_with_ideas_is_not_the_command` comprueba que «dame ideas» no es el comando. Se reemplaza por la prueba de C3 («dame ideas» da el mismo mensaje que «ideas»).
 - Ninguna otra prueba existente cambia.
 
 ## Preguntas abiertas
 
-- «Sin relleno con otros temas» quedó marcado como «por revisar» el 2026-12-31. Confirmar si se mantiene: hoy C6 muestra menos de 5 tendencias sin completar con otros temas.
+- Ninguna. «Sin relleno con otros temas» se confirmó el 2026-12-31 (C6).
