@@ -66,7 +66,7 @@ def test_c1_a_trend_named_like_the_ideas_phrase_does_not_win(business):
 
     reply = bot._day_reply("ideas de regalos", day, TODAY, "CO", business)
 
-    assert reply.text.startswith("📅")
+    assert reply.text.startswith("No reconocí: regalos.")
     assert "Negocio: panadería en Bogotá" in reply.text
     assert reply.html is False
 
