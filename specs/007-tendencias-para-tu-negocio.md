@@ -144,6 +144,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - **Y** la tendencia excluida no ocupa su tema: si hay otra tendencia apta del mismo tema, sale esa (C3 se aplica sobre las que quedan).
 - **Y** con la captura real `tests/fixtures/trends_internal_CO_2026-12-27_noche.html` (tomada a las 20:24, donde Google le dio a «decreto» el número 3 y a «hezbolá» el 11), salen, en este orden: «crystal palace - arsenal», «loteria de boyaca 26 de diciembre 2026», «servicio geológico colombiano», «aeropuerto internacional el dorado» e «iphone».
 - **Y** con la captura de C3 las ideas no cambian.
+- **Y** si la lista trae una palabra vacía o de solo espacios (por ejemplo `""` o `" "`), esa se ignora y las demás siguen funcionando: una línea mal escrita no deja «ideas» sin tendencias (decidido el 2026-12-31).
 - **Y** el resumen, el detalle de una categoría y la búsqueda por nombre no usan esta lista.
 
 ### C3: Una por tema
