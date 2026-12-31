@@ -18,7 +18,7 @@ def _plain(text: str) -> str:
 
 def _blocked_pattern(blocked_words):
     """Una expresión que encuentra cualquiera de las palabras, completa."""
-    words = "|".join(re.escape(_plain(word)) for word in blocked_words)
+    words = "|".join(re.escape(_plain(word)) for word in blocked_words if word.strip())
     return re.compile(rf"\b(?:{words})\b") if words else None
 
 
