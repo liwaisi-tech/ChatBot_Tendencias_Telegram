@@ -327,6 +327,8 @@ Con el ajuste del 31 de diciembre de 2026 (palabras de política, C2b), las llam
 
 - todas las de `tests/test_ideas.py`
 - `tests/test_messages_ideas.py::test_spec_example_with_the_real_fixture`
+- `tests/test_bot_ideas.py::test_c1_the_command_gets_the_date_line_and_the_business`
+- `tests/test_bot_ideas.py::test_c1b_a_trend_named_ideas_does_not_win_over_the_command`
 
 ## Decisiones
 
