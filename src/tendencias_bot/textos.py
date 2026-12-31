@@ -41,7 +41,9 @@ START = (
     "¡Hola! 👋 Te cuento de qué habla {country} hoy, según lo que más se busca en Google "
     "en las últimas 24 horas.\n\n"
     "Toca «Tendencias de hoy» para ver el resumen por temas: noticias y política, "
-    "deportes, entretenimiento, y ciencia y tecnología."
+    "deportes, entretenimiento, y ciencia y tecnología.\n\n"
+    "Escribe «ideas» para ver tendencias útiles para tu negocio, "
+    "o «temas» para ver los temas que puedes pedir."
 )
 NO_DATA = "Hoy no tengo tendencias para mostrarte. 😕 Intenta de nuevo un poco más tarde."
 NO_OTHERS = "Hoy no hay tendencias de otros temas."
