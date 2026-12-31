@@ -3,6 +3,7 @@
 ## Estado
 
 Implementada (2026-12-27). Aprobada el 2026-12-26.
+Ajuste del 31 de diciembre de 2026 (México): Borrador.
 
 ## Problema
 
@@ -21,7 +22,7 @@ Base de la decisión: el borrador de la responsable y la ronda de preguntas de p
 - Ver varios países a la vez.
 - Cambiar el idioma de los textos.
 - Cambiar la zona horaria de la fecha: sigue en hora de Bogotá.
-- Agregar países fuera de la lista admitida (CO, PE, CL, VE y AR).
+- Agregar países fuera de la lista admitida (CO, PE, CL, VE, AR y MX).
 - Comprobar de forma automática que Google Noticias tiene edición para cada país: Google responde 429 a las peticiones automáticas, y el bot nunca consulta Google Noticias.
 
 ## Evidencia previa
@@ -57,7 +58,7 @@ Resumen:
 ## Criterios de aceptación
 
 "Código de país" es el valor de `PAIS` sin espacios al inicio o al final y en mayúsculas.
-Países admitidos y su nombre visible: CO Colombia, PE Perú, CL Chile, VE Venezuela, AR Argentina.
+Países admitidos y su nombre visible: CO Colombia, PE Perú, CL Chile, VE Venezuela, AR Argentina, MX México.
 
 ### C1: País por defecto
 
@@ -84,7 +85,7 @@ Países admitidos y su nombre visible: CO Colombia, PE Perú, CL Chile, VE Venez
 - **Dado** `PAIS=XX`, `PAIS=COL`, `PAIS=Peru` o `PAIS=12`
 - **Cuando** se arranca el bot
 - **Entonces** el bot se detiene antes de llamar a Telegram y a Google.
-- **Y** muestra en la consola un mensaje en español con los valores admitidos (CO, PE, CL, VE y AR) y un ejemplo: `PAIS=PE`.
+- **Y** muestra en la consola un mensaje en español con los valores admitidos (CO, PE, CL, VE, AR y MX) y un ejemplo: `PAIS=PE`.
 - **Y** el mensaje no muestra el token.
 
 ### C4: Caché por país
@@ -101,6 +102,7 @@ Países admitidos y su nombre visible: CO Colombia, PE Perú, CL Chile, VE Venez
 - **Cuando** se envía el resumen, el detalle de una categoría (spec 004), «ver otras» o el detalle de una tendencia (spec 005)
 - **Entonces** la línea de fecha dice el país, por ejemplo «📅 Tendencias de Perú del 16 de enero de 2027».
 - **Y** con Colombia dice «📅 Tendencias de Colombia del …».
+- **Y** con México dice «📅 Tendencias de México del 16 de enero de 2027».
 
 Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del …». Modificarlas necesita la aprobación explícita de la responsable (AGENTS.md §3). Aprobar esta especificación cuenta como esa aprobación, solo para el texto de la línea de fecha.
 
@@ -117,6 +119,7 @@ Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del �
 - **Cuando** el adaptador las lee
 - **Entonces** cada página devuelve al menos una tendencia, y al menos una de ellas trae categoría de Google.
 - **Y** cada RSS devuelve al menos un elemento.
+- **Y** cada país admitido, México incluido, tiene su propia captura real de la página y del RSS, con su propia fecha de captura. La captura de MX tiene una fecha distinta a las demás y la entrega la responsable.
 - **Y** una página sin el bloque `ds:0` sigue fallando con el error claro de estructura cambiada (spec 001).
 
 ### C7: Ejemplo en `.env.example`
@@ -124,7 +127,7 @@ Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del �
 - **Dado** el archivo `.env.example` del repositorio
 - **Cuando** una persona lo copia como `.env`
 - **Entonces** trae la línea `PAIS=CO`.
-- **Y** la línea anterior es un comentario que dice que se cambia por el código del país y cuáles se admiten (CO, PE, CL, VE y AR).
+- **Y** la línea anterior es un comentario que dice que se cambia por el código del país y cuáles se admiten (CO, PE, CL, VE, AR y MX).
 
 ### C8: Enlace «ver más» por país
 
@@ -132,6 +135,7 @@ Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del �
 - **Cuando** se arma el detalle de una categoría (spec 004) o de una tendencia (spec 005)
 - **Entonces** cada enlace «ver más» usa `hl=es-419&gl=PE&ceid=PE:es-419`.
 - **Y** con `PAIS=CO` el enlace queda igual que hoy.
+- **Y** con `PAIS=MX` cada enlace usa `hl=es-419&gl=MX&ceid=MX:es-419`.
 
 ### C9: Plan B solo con capturas del mismo país
 
@@ -175,6 +179,16 @@ Nota: este cambio toca pruebas existentes que comprueban «📅 Tendencias del �
 
 - El pull request que implemente esta especificación también actualiza AGENTS.md §1 y §4, que hoy nombran solo a Colombia y `geo=CO`.
 - No se toca la zona horaria (`America/Bogota` en `bot.py` y `day_trends.py`).
+
+## Pruebas que cambian
+
+Con el ajuste del 31 de diciembre de 2026 (México) cambian estas pruebas existentes.
+Aprobar este ajuste cuenta como la aprobación de la responsable para cambiarlas (AGENTS.md §3):
+
+- `tests/test_config.py::test_the_supported_countries_are_the_five_of_the_spec`: la tupla esperada pasa a 6 países y la prueba se renombra con «six».
+- `tests/test_country_fixtures.py::test_each_country_page_has_trends_and_some_with_google_category`: se suma MX, con la fecha de captura de cada país.
+- `tests/test_country_fixtures.py::test_each_country_rss_has_at_least_one_item`: se suma MX, con la fecha de captura de cada país.
+- `tests/test_messages_country.py::test_c8_every_see_more_link_of_the_detail_uses_the_country`: se suma MX al parametrize.
 
 ## Preguntas abiertas
 
