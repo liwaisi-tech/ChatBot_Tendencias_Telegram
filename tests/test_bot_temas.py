@@ -32,7 +32,9 @@ EXPECTED = "\n".join(
 )
 
 
-@pytest.mark.parametrize("text", ["temas", "Temas", "TEMAS", "  temas  "])
+@pytest.mark.parametrize(
+    "text", ["temas", "Temas", "TEMAS", "  temas  ", "temas?", "¿temas?", "Temas!"]
+)
 def test_c13_the_word_gives_the_exact_list(store, business, text):
     reply = ask(text, store, business)
 
@@ -82,3 +84,10 @@ def test_c13_a_new_row_in_the_table_shows_up_in_the_list(store, business, monkey
         "",
         "Ejemplo: ideas comida, entretenimiento",
     ]
+
+
+def test_c13_temas_with_signs_makes_no_google_request(store, business):
+    internet = FakeInternet({})
+
+    assert ask("¿temas?", store, business, internet=internet).text == EXPECTED
+    assert internet.google_requests == []

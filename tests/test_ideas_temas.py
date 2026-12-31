@@ -2,7 +2,7 @@
 
 import pytest
 
-from tendencias_bot.ideas_temas import has_ideas_word, read_topics
+from tendencias_bot.ideas_temas import has_ideas_word, is_topics_request, read_topics
 from tendencias_bot.temas import TOPICS, Topic
 
 
@@ -117,3 +117,13 @@ def test_a_piece_with_only_signs_is_not_a_word(text):
 
 def test_signs_inside_a_word_are_kept():
     assert read_topics("ideas comida/deportes", TOPICS).unknown == ["comida/deportes"]
+
+
+@pytest.mark.parametrize("text", ["temas?", "¿temas?", "Temas!", " (temas) ", "«temas»"])
+def test_c13_temas_with_signs_is_the_topics_request(text):
+    assert is_topics_request(text)
+
+
+@pytest.mark.parametrize("text", ["ideas temas", "temas comida", "temas, ideas", "", "?"])
+def test_c13_only_the_single_word_temas_is_the_topics_request(text):
+    assert not is_topics_request(text)
