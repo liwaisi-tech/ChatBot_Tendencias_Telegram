@@ -117,7 +117,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - **Dado** tendencias del día que incluyen una llamada «ideas»
 - **Cuando** la persona escribe «ideas»
 - **Entonces** recibe las ideas para su negocio y no el detalle de esa tendencia (spec 005).
-- **Y** un texto que contiene «ideas» dentro de una frase («dame ideas») no es el comando: sigue las reglas de la spec 005.
+- **Y** ~~un texto que contiene «ideas» dentro de una frase («dame ideas») no es el comando: sigue las reglas de la spec 005.~~ Reemplazado por `007-mejora.md` C1: un mensaje con la palabra «ideas» o «idea» en cualquier parte es el comando.
 - **Y** los botones de categoría y «ver otras» se revisan antes que «ideas»; el nombre de una tendencia, después.
 
 ### C1c: `RUBRO` demasiado largo
