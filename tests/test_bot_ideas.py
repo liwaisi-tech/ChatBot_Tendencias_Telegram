@@ -71,13 +71,13 @@ def test_c1b_a_trend_named_ideas_does_not_win_over_the_command(business):
     assert reply.html is False
 
 
-def test_c1b_a_phrase_with_ideas_is_not_the_command(store, business):
-    reply = ask("dame ideas", store, business)
-    summary = build_summary(trends_of_the_day())
+def test_c3_a_phrase_with_ideas_and_only_filler_gives_the_same_message_as_ideas(store, business):
+    plain = ask("ideas", store, business)
 
-    notice = textos.NOT_FOUND.format(text="dame ideas")
-    assert reply.text == f"{notice}\n\n{messages.summary_message(summary, TODAY, TODAY, 'CO')}"
-    assert reply.keyboard == telegram.categories_keyboard()
+    reply = ask("dame ideas", store, business)
+
+    assert reply.text == plain.text
+    assert reply.keyboard == telegram.remove_keyboard()
 
 
 def test_c1b_the_category_buttons_are_checked_before_ideas(business):

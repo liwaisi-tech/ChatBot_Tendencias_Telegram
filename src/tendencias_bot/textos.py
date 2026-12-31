@@ -41,7 +41,9 @@ START = (
     "¡Hola! 👋 Te cuento de qué habla {country} hoy, según lo que más se busca en Google "
     "en las últimas 24 horas.\n\n"
     "Toca «Tendencias de hoy» para ver el resumen por temas: noticias y política, "
-    "deportes, entretenimiento, y ciencia y tecnología."
+    "deportes, entretenimiento, y ciencia y tecnología.\n\n"
+    "Escribe «ideas» para ver tendencias útiles para tu negocio, "
+    "o «temas» para ver los temas que puedes pedir."
 )
 NO_DATA = "Hoy no tengo tendencias para mostrarte. 😕 Intenta de nuevo un poco más tarde."
 NO_OTHERS = "Hoy no hay tendencias de otros temas."
@@ -147,8 +149,19 @@ BOT_OLD_MESSAGE_IGNORED = "Ignoré un mensaje que llegó mientras el bot estaba 
 BOT_DAY_SUMMARY = "Hoy {day}: {queries} consultas a Google, {answered} mensajes respondidos."
 
 IDEAS_WORD = "ideas"
+IDEA_WORD = "idea"
 IDEAS_BUTTON = "Ideas para mi negocio"
 BUSINESS_LINE = "Negocio: {business}"
+TOPICS_WORD = "temas"
+TOPICS_TITLE = "🧩 Temas que puedes pedir en «ideas»:"
+TOPICS_EXAMPLE = "Ejemplo: ideas comida, entretenimiento"
+TOPICS_LINE = "Temas: {topics}"
+NO_TOPIC_IDEAS = (
+    "Hoy no hay tendencias de {topics}. Escribe «ideas» para ver las de todos los temas."
+)
+POLITICS_NOTE = "La política no entra en las ideas para publicar."
+UNKNOWN_NOTE = "No reconocí: {words}."
+TOPICS_LIST_NOTE = "Temas que puedes usar: {topics}."
 IDEAS_OTHERS_EMOJI = "🔖"
 IDEAS_LINE = "{number}. {emoji} {trend}"
 DATES_TITLE = "🗓️ Fechas que vienen"

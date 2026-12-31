@@ -17,6 +17,7 @@ from tendencias_bot.adapters.telegram import (
     remove_keyboard,
     today_keyboard,
 )
+from tendencias_bot.ideas_temas import has_ideas_word
 
 TOKEN = "123456:FAKE-token-for-tests"
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -119,7 +120,7 @@ def test_every_category_button_label_is_recognized_by_the_messages():
     categories = [messages.category_for(label) for label in labels[:4]]
     assert all(category is not None for category in categories)
     assert len(set(categories)) == 4
-    assert messages.is_ideas(labels[4])
+    assert has_ideas_word(labels[4])
     assert messages.is_see_others(labels[5])
     assert messages.is_cancel(labels[6])
 

@@ -64,3 +64,13 @@ def test_without_data_the_reply_says_there_are_no_trends(store, business):
     reply = bot.reply_for("hola", store, "CO", business, internet, no_sleep, at_day())
 
     assert reply == bot.Reply(messages.no_data_message(), None)
+
+
+def test_c14_the_greeting_names_ideas_and_topics(store, business):
+    reply = bot.reply_for("/start", store, "CO", business, FakeInternet({}), no_sleep, at_day())
+
+    assert reply.text.endswith(
+        "Escribe «ideas» para ver tendencias útiles para tu negocio, "
+        "o «temas» para ver los temas que puedes pedir."
+    )
+    assert reply.text.startswith("¡Hola! 👋 Te cuento de qué habla Colombia hoy")
