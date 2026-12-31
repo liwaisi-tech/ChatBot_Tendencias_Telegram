@@ -12,7 +12,7 @@ DATES_MIN = 2
 class UpcomingDate:
     date: date
     name: str
-    countries: tuple[str, ...]  # vacío quiere decir los 5 países
+    countries: tuple[str, ...]  # vacío quiere decir los 6 países
     notice_days: int
 
 

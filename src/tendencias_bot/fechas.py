@@ -1,6 +1,6 @@
 """Fechas que vienen, escritas una por una hasta el 31 de diciembre de 2027 (spec 007).
 
-Países vacío quiere decir los 5. El aviso es cuántos días antes empieza a salir la fecha.
+Países vacío quiere decir los 6. El aviso es cuántos días antes empieza a salir la fecha.
 """
 
 from datetime import date
