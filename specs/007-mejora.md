@@ -28,7 +28,7 @@ La persona sabe qué temas le sirven, pero no puede pedirlos ni sabe cuáles exi
 ## Definiciones
 
 - **Texto normalizado**: la misma regla de las especificaciones 004, 005 y 007. Minúsculas, sin tildes, sin espacios al inicio o al final y sin emojis ni símbolos al inicio.
-- **Palabra**: cada pedazo del texto normalizado al separarlo por espacios y comas, sin los signos `¿ ? ¡ ! . : ;` del inicio y del final. Así, «¿ideas?» es la palabra «ideas» y «comida.» es la palabra «comida» (decidido el 2026-12-31).
+- **Palabra**: cada pedazo del texto normalizado al separarlo por espacios y comas, sin los signos, comillas, paréntesis, guiones y emojis del inicio y del final: todo lo que no sea letra ni número. Así, «¿ideas?» es la palabra «ideas», «comida.» y «(comida)» son la palabra «comida», y «ideas «comida»» da la palabra «comida». Un pedazo que solo tiene signos o emojis, como «-» o «🍕», no es una palabra y no sale en «No reconocí» (decidido el 2026-12-31).
 - **Tendencia apta**: la definición de la 007. Tiene categoría de Google, no trae el 14 ni el 10, y no contiene una palabra de `palabras_fuera.py` (007 C2 y C2b).
 - **Tema pedido**: una fila de la tabla de temas que la persona nombró con alguna de sus palabras aceptadas.
 
@@ -160,7 +160,7 @@ Una palabra no reconocida es una que no es de relleno, no está en la tabla de t
 ### C13: Preguntar qué temas hay
 
 - **Dado** el bot corriendo, con o sin `RUBRO` en `.env`
-- **Cuando** la persona escribe «temas», en mayúsculas o minúsculas, con o sin espacios alrededor
+- **Cuando** la persona escribe «temas», en mayúsculas o minúsculas, con o sin espacios alrededor, y con o sin los signos que se quitan de una palabra, por ejemplo «temas?» o «¿temas?» (decidido el 2026-12-31)
 - **Entonces** recibe un solo mensaje con este contenido:
   1. La línea «🧩 Temas que puedes pedir en «ideas»:».
   2. Los 15 nombres visibles de la tabla, uno por línea, en el orden de la tabla.
