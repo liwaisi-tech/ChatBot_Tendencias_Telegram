@@ -193,10 +193,6 @@ def is_today_button(text: str) -> bool:
     return normalize(text) == normalize(textos.TODAY_BUTTON)
 
 
-def is_ideas(text: str) -> bool:
-    return normalize(text) in (textos.IDEAS_WORD, normalize(textos.IDEAS_BUTTON))
-
-
 def is_cancel(text: str) -> bool:
     return normalize(text) == textos.CANCEL_WORD
 
