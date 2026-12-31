@@ -8,7 +8,7 @@ from tendencias_bot.messages import normalize
 from tendencias_bot.temas import FILLER_WORDS, POLITICS_WORDS
 
 WORD_SEPARATORS = re.compile(r"[\s,]+")
-PUNCTUATION = "¿?¡!.:;"
+EDGE_SIGNS = re.compile(r"^[^\w]+|[^\w]+$")
 
 
 @dataclass(frozen=True)
@@ -21,7 +21,7 @@ class TopicRequest:
 
 
 def _words(text: str) -> list[str]:
-    pieces = (piece.strip(PUNCTUATION) for piece in WORD_SEPARATORS.split(normalize(text)))
+    pieces = (EDGE_SIGNS.sub("", piece) for piece in WORD_SEPARATORS.split(normalize(text)))
     return [piece for piece in pieces if piece]
 
 
