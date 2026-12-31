@@ -10,8 +10,8 @@ def picked(country, today):
     return [(item.date.isoformat(), item.name) for item in pick_dates(DATES, country, today)]
 
 
-def test_c15_the_list_has_23_dates_up_to_the_end_of_2027():
-    assert len(DATES) == 23
+def test_c15_the_list_has_35_dates_up_to_the_end_of_2027():
+    assert len(DATES) == 35
     assert DATES[0].date == date(2026, 12, 24)
     assert DATES[-1].date == date(2027, 12, 31)
     assert DATES[-1].name == "Fin de año"
@@ -83,3 +83,19 @@ def test_c13_only_the_dates_of_the_country_show():
 def test_c16_at_the_end_of_the_list_there_is_nothing_to_fill_with():
     assert picked("CO", date(2027, 12, 28)) == [("2027-12-31", "Fin de año")]
     assert picked("CO", date(2028, 1, 1)) == []
+
+
+def test_c13b_mexico_in_january():
+    assert picked("MX", date(2027, 1, 4)) == [
+        ("2027-01-06", "Día de Reyes"),
+        ("2027-01-07", "Regreso a clases"),
+        ("2027-01-15", "Quincena"),
+    ]
+
+
+def test_c13c_mexico_in_december():
+    assert picked("MX", date(2027, 12, 1)) == [
+        ("2027-12-12", "Día de la Virgen de Guadalupe"),
+        ("2027-12-15", "Quincena"),
+        ("2027-12-16", "Inicio de las posadas"),
+    ]
