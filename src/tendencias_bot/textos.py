@@ -147,6 +147,7 @@ BOT_OLD_MESSAGE_IGNORED = "Ignoré un mensaje que llegó mientras el bot estaba 
 BOT_DAY_SUMMARY = "Hoy {day}: {queries} consultas a Google, {answered} mensajes respondidos."
 
 IDEAS_WORD = "ideas"
+IDEA_WORD = "idea"
 IDEAS_BUTTON = "Ideas para mi negocio"
 BUSINESS_LINE = "Negocio: {business}"
 IDEAS_OTHERS_EMOJI = "🔖"

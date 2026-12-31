@@ -162,7 +162,7 @@ def start_message(country: str) -> str:
     return textos.START.format(country=country_name(country))
 
 
-def _plain(text: str) -> str:
+def normalize(text: str) -> str:
     """Minúsculas, sin acentos y sin emojis ni símbolos al inicio."""
     decomposed = unicodedata.normalize("NFD", text.strip().lower())
     plain = "".join(char for char in decomposed if not unicodedata.combining(char))
@@ -171,32 +171,32 @@ def _plain(text: str) -> str:
 
 
 def is_see_others(text: str) -> bool:
-    return _plain(text) == textos.SEE_OTHERS
+    return normalize(text) == textos.SEE_OTHERS
 
 
 def is_today_button(text: str) -> bool:
-    return _plain(text) == _plain(textos.TODAY_BUTTON)
+    return normalize(text) == normalize(textos.TODAY_BUTTON)
 
 
 def is_ideas(text: str) -> bool:
-    return _plain(text) in (textos.IDEAS_WORD, _plain(textos.IDEAS_BUTTON))
+    return normalize(text) in (textos.IDEAS_WORD, normalize(textos.IDEAS_BUTTON))
 
 
 def is_cancel(text: str) -> bool:
-    return _plain(text) == textos.CANCEL_WORD
+    return normalize(text) == textos.CANCEL_WORD
 
 
 def _category_names() -> dict[str, BotCategory]:
     names = {}
     for category in SHOWN_CATEGORIES:
-        full_name = _plain(textos.CATEGORY_NAMES[category.value][1])
+        full_name = normalize(textos.CATEGORY_NAMES[category.value][1])
         names[full_name] = category
         names[full_name.split()[0]] = category
     return names
 
 
 def category_for(text: str) -> BotCategory | None:
-    return _category_names().get(_plain(text))
+    return _category_names().get(normalize(text))
 
 
 def headline_line(headline: Headline) -> str:
@@ -246,8 +246,8 @@ def detail_message(
 
 def find_trend(text: str, trends) -> Trend | None:
     """La tendencia cuyo nombre normalizado es igual al texto; si hay varias, la de más volumen."""
-    wanted = _plain(text)
-    matches = [trend for trend in trends if _plain(trend.term) == wanted]
+    wanted = normalize(text)
+    matches = [trend for trend in trends if normalize(trend.term) == wanted]
     return sort_by_volume(matches)[0] if matches else None
 
 
