@@ -10,7 +10,7 @@ Es un bot de Telegram que cuenta de qué habla un país hoy (Colombia por defect
 Funcionalidad 1: un resumen corto por categorías: Noticias y política, Deportes, Entretenimiento, y Ciencia y tecnología.
 Funcionalidad 2: el detalle de una categoría, solo si la persona lo pide.
 Corre gratis en el computador de una persona (localhost, sin Docker).
-El país se elige con `PAIS` en `.env`: CO (por defecto), PE, CL, VE o AR.
+El país se elige con `PAIS` en `.env`: CO (por defecto), PE, CL, VE, AR o MX.
 Lo van a usar personas que nunca han programado: el código y las reglas deben leerse sin experiencia previa.
 
 **Fase actual: las dos funcionalidades están implementadas y corren en un computador personal: el resumen (spec 002) y el detalle de una categoría (spec 004). También se puede pedir una sola tendencia por su nombre (spec 005). El bot ignora los mensajes que llegan mientras está apagado (spec 003). El país es configurable con `PAIS` en `.env` (spec 006). La persona puede escribir «ideas» y recibir tendencias útiles para su negocio, que se escribe con `RUBRO` en `.env` (spec 007). Sigue preparar la sesión con principiantes y revisar los términos de uso antes de publicar.**

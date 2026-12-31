@@ -21,3 +21,9 @@ La página está recortada al bloque `<script class="ds:0">`, igual que la del 2
 
 - `trends_internal_{CO,PE,CL,VE,AR}_2026-12-27.html`: página de «Tendencias actuales» de cada país (`geo=<país>&hl=es-419&hours=24`).
 - `trends_rss_{CO,PE,CL,VE,AR}_2026-12-27.xml`: RSS de Google Trends de cada país (`geo=<país>`).
+
+Capturadas el 2026-12-31 para México, con el mismo método y sin cambiar el user-agent.
+La página está recortada al bloque `<script class="ds:0">`.
+
+- `trends_internal_MX_2026-12-31.html`: página de «Tendencias actuales» de México (`geo=MX&hl=es-419&hours=24`).
+- `trends_rss_MX_2026-12-31.xml`: RSS de Google Trends de México (`geo=MX`).
