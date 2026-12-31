@@ -92,3 +92,28 @@ def test_a_new_row_in_the_table_is_recognized():
     table = (*TOPICS, Topic("Arte", ("arte",), (99,)))
 
     assert names("ideas arte", table) == ["Arte"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["ideas (comida)", "ideas «comida»", "ideas - comida", "ideas 🍕 comida", 'ideas "comida"'],
+)
+def test_wider_signs_at_the_edges_of_a_word_are_stripped(text):
+    request = read_topics(text, TOPICS)
+
+    assert [topic.name for topic in request.topics] == ["Comida y bebida"]
+    assert request.unknown == []
+
+
+@pytest.mark.parametrize("text", ["«ideas»", "(ideas)", "¿ideas?", "'ideas'"])
+def test_ideas_is_found_inside_signs(text):
+    assert has_ideas_word(text)
+
+
+@pytest.mark.parametrize("text", ["ideas 🍕", "ideas -", "ideas «»"])
+def test_a_piece_with_only_signs_is_not_a_word(text):
+    assert read_topics(text, TOPICS).unknown == []
+
+
+def test_signs_inside_a_word_are_kept():
+    assert read_topics("ideas comida/deportes", TOPICS).unknown == ["comida/deportes"]

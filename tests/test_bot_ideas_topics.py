@@ -134,3 +134,7 @@ def test_c11_ideas_with_topics_after_a_query_today_make_no_google_request(store,
 
     assert internet.google_requests == []
     assert len(internet.sent("sendMessage")) == 1
+
+
+def test_a_sign_only_piece_gives_the_same_message_as_ideas(store, business):
+    assert ask("ideas 🍕", store, business).text == ask("ideas", store, business).text
