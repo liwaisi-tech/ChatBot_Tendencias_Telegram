@@ -115,6 +115,7 @@ COUNTRY_NAMES = {
     "CL": "Chile",
     "VE": "Venezuela",
     "AR": "Argentina",
+    "MX": "México",
 }
 UNSUPPORTED_COUNTRY = (
     "El país que escribiste en PAIS (archivo .env) no está en la lista: «{value}». "
