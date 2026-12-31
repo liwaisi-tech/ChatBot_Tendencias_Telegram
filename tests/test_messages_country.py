@@ -74,7 +74,7 @@ def test_c8_news_url_uses_the_country():
     )
 
 
-@pytest.mark.parametrize("country", ["CO", "PE", "CL", "VE", "AR"])
+@pytest.mark.parametrize("country", ["CO", "PE", "CL", "VE", "AR", "MX"])
 def test_c8_every_see_more_link_of_the_detail_uses_the_country(country):
     detail = messages.detail_message(BotCategory.SPORTS, [SPORTS_TREND], DAY, DAY, country)
     single = messages.trend_detail_message(SPORTS_TREND, DAY, DAY, country)
