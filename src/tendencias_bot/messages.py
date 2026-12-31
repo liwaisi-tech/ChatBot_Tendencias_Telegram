@@ -3,6 +3,7 @@
 import html
 import unicodedata
 import urllib.parse
+from collections.abc import Sequence
 from datetime import date
 
 from tendencias_bot import textos
@@ -119,6 +120,13 @@ def _trends_section(trends: list[Trend], empty: str) -> list[str]:
     return [textos.TRENDS_TITLE, *(lines or [empty])]
 
 
+def _business_lines(business: str, topic_names: Sequence[str]) -> list[str]:
+    lines = [textos.BUSINESS_LINE.format(business=business)]
+    if topic_names:
+        lines.append(textos.TOPICS_LINE.format(topics=", ".join(topic_names)))
+    return lines
+
+
 def ideas_message(
     trends: list[Trend],
     dates: list[UpcomingDate],
@@ -126,21 +134,28 @@ def ideas_message(
     data_date: date,
     today: date,
     country: str,
+    *,
+    topic_names: Sequence[str] = (),
 ) -> str:
+    empty = textos.NO_IDEAS
+    if topic_names:
+        empty = textos.NO_TOPIC_IDEAS.format(topics=", ".join(topic_names))
     lines = [
         *header_lines(data_date, today, country),
-        textos.BUSINESS_LINE.format(business=business),
+        *_business_lines(business, topic_names),
         "",
         *_dates_section(dates, today),
         "",
-        *_trends_section(trends, textos.NO_IDEAS),
+        *_trends_section(trends, empty),
     ]
     return "\n".join(lines)
 
 
-def ideas_without_data_message(dates: list[UpcomingDate], business: str, today: date) -> str:
+def ideas_without_data_message(
+    dates: list[UpcomingDate], business: str, today: date, *, topic_names: Sequence[str] = ()
+) -> str:
     lines = [
-        textos.BUSINESS_LINE.format(business=business),
+        *_business_lines(business, topic_names),
         "",
         *_dates_section(dates, today),
         "",

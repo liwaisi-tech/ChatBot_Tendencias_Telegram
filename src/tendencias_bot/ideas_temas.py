@@ -49,3 +49,26 @@ def read_topics(text: str, table) -> TopicRequest:
         else:
             _add_once(request.unknown, word)
     return request
+
+
+def _note(request: TopicRequest, table) -> str:
+    sentences = []
+    if request.politics:
+        sentences.append(textos.POLITICS_NOTE)
+    if request.unknown:
+        sentences.append(textos.UNKNOWN_NOTE.format(words=", ".join(request.unknown)))
+    if not sentences:
+        return ""
+    names = ", ".join(topic.name for topic in table)
+    return " ".join([*sentences, textos.TOPICS_LIST_NOTE.format(topics=names)])
+
+
+def with_note(message: str, request: TopicRequest, table) -> str:
+    """El mensaje con la nota de política o de palabras sin reconocer, si hace falta.
+
+    La nota va al final si la persona pidió algún tema, y al inicio si no pidió ninguno.
+    """
+    note = _note(request, table)
+    if not note:
+        return message
+    return f"{message}\n\n{note}" if request.topics else f"{note}\n\n{message}"

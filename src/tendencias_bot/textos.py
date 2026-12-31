@@ -150,6 +150,13 @@ IDEAS_WORD = "ideas"
 IDEA_WORD = "idea"
 IDEAS_BUTTON = "Ideas para mi negocio"
 BUSINESS_LINE = "Negocio: {business}"
+TOPICS_LINE = "Temas: {topics}"
+NO_TOPIC_IDEAS = (
+    "Hoy no hay tendencias de {topics}. Escribe «ideas» para ver las de todos los temas."
+)
+POLITICS_NOTE = "La política no entra en las ideas para publicar."
+UNKNOWN_NOTE = "No reconocí: {words}."
+TOPICS_LIST_NOTE = "Temas que puedes usar: {topics}."
 IDEAS_OTHERS_EMOJI = "🔖"
 IDEAS_LINE = "{number}. {emoji} {trend}"
 DATES_TITLE = "🗓️ Fechas que vienen"
