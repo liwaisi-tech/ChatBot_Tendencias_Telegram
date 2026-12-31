@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aprobada (2026-12-31)
+Implementada (2026-12-31)
 
 Es una mejora de la especificación 007 (`007-tendencias-para-tu-negocio.md`). Reemplaza la línea de su C1b que dice que «dame ideas» no es el comando. Todo lo demás de la 007 sigue igual.
 
