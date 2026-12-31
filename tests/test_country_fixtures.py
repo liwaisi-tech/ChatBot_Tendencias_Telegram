@@ -6,7 +6,7 @@ from tendencias_bot.adapters import google_trends
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CAPTURE_DATE = "2026-12-27"
-COUNTRIES = ("CO", "PE", "CL", "VE", "AR")
+COUNTRIES = ("CO", "PE", "CL", "VE", "AR", "MX")
 
 
 @pytest.mark.parametrize("country", COUNTRIES)
