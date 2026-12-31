@@ -106,6 +106,6 @@ def test_an_unsupported_country_raises_a_message_listing_the_valid_ones(tmp_path
     assert "PAIS=PE" in message
 
 
-def test_the_supported_countries_are_the_five_of_the_spec():
-    assert SUPPORTED_COUNTRIES == ("CO", "PE", "CL", "VE", "AR")
+def test_the_supported_countries_are_the_six_of_the_spec():
+    assert SUPPORTED_COUNTRIES == ("CO", "PE", "CL", "VE", "AR", "MX")
     assert textos.COUNTRY_NAMES["PE"] == "Perú"

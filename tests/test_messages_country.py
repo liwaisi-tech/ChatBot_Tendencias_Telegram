@@ -82,3 +82,9 @@ def test_c8_every_see_more_link_of_the_detail_uses_the_country(country):
     expected = f"gl={country}&amp;ceid={country}:es-419"
     assert expected in detail
     assert expected in single
+
+
+def test_c5_summary_says_mexico_in_the_date_line():
+    message = messages.summary_message(peru_summary(), DAY, DAY, "MX")
+
+    assert message.splitlines()[0] == "📅 Tendencias de México del 16 de enero de 2027"
