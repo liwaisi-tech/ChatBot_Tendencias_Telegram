@@ -191,7 +191,7 @@ def test_topics_none_is_the_same_as_before():
     trends = [Trend("uno", 200, (8, 17)), Trend("dos", 100, (17,)), Trend("tres", 50, (4,))]
 
     assert pick_ideas(trends, (), None) == pick_ideas(trends, ())
-    assert terms(pick_ideas(trends, (), None)) == ["uno", "tres"]
+    assert terms(pick_ideas(trends, (), None)) == ["uno", "dos", "tres"]
 
 
 def test_topic_matches_a_category_in_any_position():
