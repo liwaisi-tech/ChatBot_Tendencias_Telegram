@@ -8,7 +8,7 @@ from tendencias_bot.messages import normalize
 from tendencias_bot.temas import FILLER_WORDS, POLITICS_WORDS
 
 WORD_SEPARATORS = re.compile(r"[\s,]+")
-EDGE_SIGNS = re.compile(r"^[^\w]+|[^\w]+$")
+EDGE_SIGNS = re.compile(r"^[\W_]+|[\W_]+$")
 
 
 @dataclass(frozen=True)
@@ -31,8 +31,8 @@ def has_ideas_word(text: str) -> bool:
 
 
 def is_topics_request(text: str) -> bool:
-    """El mensaje es solo «temas», sin importar mayúsculas ni espacios."""
-    return normalize(text) == textos.TOPICS_WORD
+    """El mensaje es solo «temas», sin importar mayúsculas, espacios ni signos."""
+    return _words(text) == [textos.TOPICS_WORD]
 
 
 def topics_message(table) -> str:
