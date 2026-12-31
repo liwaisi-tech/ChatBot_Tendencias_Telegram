@@ -8,7 +8,9 @@ from pathlib import Path
 from tendencias_bot.adapters.google_trends import parse_trending_page
 from tendencias_bot.domain.categories import BotCategory, classify
 from tendencias_bot.domain.ideas import IDEAS_SIZE, pick_ideas
+from tendencias_bot.domain.summary import build_summary, category_trends
 from tendencias_bot.domain.trend import Trend
+from tendencias_bot.messages import find_trend
 from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -144,3 +146,25 @@ def test_initial_blocked_words_list():
         "guerra",
         "reforma",
     )
+
+
+def test_blank_words_in_the_list_are_ignored():
+    trends = [
+        Trend("crystal palace - arsenal", 900, (17,)),
+        Trend("decreto", 800, (3,)),
+        Trend("musica", 100, (4,)),
+    ]
+
+    result = terms(pick_ideas(trends, ("decreto", "", " ")))
+
+    assert result == ["crystal palace - arsenal", "musica"]
+
+
+def test_summary_detail_and_search_by_name_ignore_the_list():
+    trends = parse_trending_page(EVENING_FIXTURE.read_text(encoding="utf-8"))
+
+    summary = build_summary(trends)
+
+    assert "decreto" in terms(summary.others)
+    assert "hezbolá" in terms(category_trends(trends, BotCategory.OTHERS))
+    assert find_trend("decreto", trends).term == "decreto"
