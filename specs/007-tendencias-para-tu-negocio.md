@@ -4,6 +4,7 @@
 
 Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
 Ajuste del 31 de diciembre de 2026 (México): Implementado (2026-12-31). Aprobado por la responsable el 2026-12-31.
+Ajuste del 31 de diciembre de 2026 (palabras de política, C2b): Borrador.
 
 ## Problema
 
@@ -133,6 +134,17 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - **Dado** tendencias con el número 14 o el 10 de Google, incluidas las que traen otro número además (por ejemplo `(10, 14)` o `(4, 10)`), y tendencias sin categoría
 - **Cuando** se eligen las ideas
 - **Entonces** ninguna de ellas aparece.
+
+### C2b: Palabras de política fuera
+
+- **Dado** la lista de palabras de `src/tendencias_bot/palabras_fuera.py`, un archivo de datos junto a `textos.py` que cada persona puede editar, y que empieza con: decreto, hezbolá, presidente, presidenta, congreso, senado, elecciones, ministro, ministra, gobierno, guerra y reforma
+- **Cuando** se eligen las ideas
+- **Entonces** no aparece ninguna tendencia que contenga una de esas palabras como palabra completa, sin importar mayúsculas ni tildes: quedan fuera «Decreto», «decreto 1234», «HEZBOLA» y «presidente petro».
+- **Y** «decretos» sí puede salir, porque no es la palabra completa «decreto».
+- **Y** la tendencia excluida no ocupa su tema: si hay otra tendencia apta del mismo tema, sale esa (C3 se aplica sobre las que quedan).
+- **Y** con la captura real `tests/fixtures/trends_internal_CO_2026-12-27_noche.html` (tomada a las 20:24, donde Google le dio a «decreto» el número 3 y a «hezbolá» el 11), salen, en este orden: «crystal palace - arsenal», «loteria de boyaca 26 de diciembre 2026», «servicio geológico colombiano», «aeropuerto internacional el dorado» e «iphone».
+- **Y** con la captura de C3 las ideas no cambian.
+- **Y** el resumen, el detalle de una categoría y la búsqueda por nombre no usan esta lista.
 
 ### C3: Una por tema
 
@@ -280,6 +292,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - La elección de las ideas es código determinista del dominio (`domain/`), sin red, y reutiliza `classify` y `sort_by_volume`.
 - Los textos viven en `textos.py`.
 - El límite de 5 es fijo (decidido el 2026-12-22): mantiene corto el mensaje y estable la prueba de C3.
+- Las palabras de C2b salen de un archivo local, sin dependencias nuevas ni IA: la comparación usa solo la biblioteca estándar (`unicodedata`, `casefold` y `re`).
 - Las fechas salen de un archivo local: 0 consultas extra y sin dependencias nuevas. Salen aunque Google falle.
 - Las fechas van escritas una por una hasta el 31 de diciembre de 2027, en lugar de reglas, para que el código y las pruebas sean mínimos.
 - La función que elige las fechas recibe el día de hoy como parámetro, para que las pruebas no dependan del reloj.
@@ -292,6 +305,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - El valor de `RUBRO` nunca se registra en el log: es un dato de la persona.
 - «Hoy» es el día en la hora de Bogotá para los 6 países, como en el resto del bot. En Chile y Argentina, entre la medianoche de allá y la de Bogotá, el día puede ir atrasado; se acepta (decidido el 2026-12-28). En México pasa al revés: el día de Bogotá va una hora adelantado, y entre las 11 p. m. y la medianoche de allá ya es el día siguiente; se acepta (decidido el 2026-12-31).
 - La elección de las fechas es código del dominio (`domain/`), sin red: recibe la lista, el país y el día de hoy, y no importa nada de los adaptadores.
+- La elección de las ideas recibe la lista de palabras de C2b como parámetro obligatorio (`pick_ideas(trends, blocked_words)`), igual que las fechas: el dominio no importa `palabras_fuera.py`.
 
 ## Pruebas que cambian
 
@@ -309,6 +323,13 @@ Con el ajuste del 31 de diciembre de 2026 (México) cambia esta prueba:
 
 - `tests/test_dates.py::test_c15_the_list_has_23_dates_up_to_the_end_of_2027` (pasa de 23 a 35 fechas).
 
+Con el ajuste del 31 de diciembre de 2026 (palabras de política, C2b), las llamadas a `pick_ideas` de estas pruebas reciben la lista de palabras como argumento nuevo, sin cambiar sus aserciones (aprobado por la responsable el 2026-12-31):
+
+- todas las de `tests/test_ideas.py`
+- `tests/test_messages_ideas.py::test_spec_example_with_the_real_fixture`
+
 ## Decisiones
 
+- C2 no basta: Google cambia la categoría de un mismo término en el mismo día. El 27 de diciembre de 2026 «decreto» tenía el número 10 a las 18:50 y el 3 a las 20:24, y «hezbolá» tenía el 11. Por eso C2b filtra por palabras (decidido el 2026-12-31).
+- «declaración» no entra en la lista de C2b: cambiaría C3 y el C1 de la especificación 008 (decidido el 2026-12-31).
 - Con datos viejos, el título «🔥 Tendencias de hoy» se deja igual: el aviso ⚠️ de arriba ya aclara la fecha de los datos (decidido el 2026-12-27).
