@@ -3,7 +3,7 @@
 ## Estado
 
 Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
-Ajuste del 31 de diciembre de 2026 (México): Borrador.
+Ajuste del 31 de diciembre de 2026 (México): Aprobado por la responsable el 2026-12-31.
 
 ## Problema
 
