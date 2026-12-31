@@ -3,6 +3,7 @@
 import html
 import unicodedata
 import urllib.parse
+from collections.abc import Sequence
 from datetime import date
 
 from tendencias_bot import textos
@@ -119,6 +120,13 @@ def _trends_section(trends: list[Trend], empty: str) -> list[str]:
     return [textos.TRENDS_TITLE, *(lines or [empty])]
 
 
+def _business_lines(business: str, topic_names: Sequence[str]) -> list[str]:
+    lines = [textos.BUSINESS_LINE.format(business=business)]
+    if topic_names:
+        lines.append(textos.TOPICS_LINE.format(topics=", ".join(topic_names)))
+    return lines
+
+
 def ideas_message(
     trends: list[Trend],
     dates: list[UpcomingDate],
@@ -126,21 +134,28 @@ def ideas_message(
     data_date: date,
     today: date,
     country: str,
+    *,
+    topic_names: Sequence[str] = (),
 ) -> str:
+    empty = textos.NO_IDEAS
+    if topic_names:
+        empty = textos.NO_TOPIC_IDEAS.format(topics=", ".join(topic_names))
     lines = [
         *header_lines(data_date, today, country),
-        textos.BUSINESS_LINE.format(business=business),
+        *_business_lines(business, topic_names),
         "",
         *_dates_section(dates, today),
         "",
-        *_trends_section(trends, textos.NO_IDEAS),
+        *_trends_section(trends, empty),
     ]
     return "\n".join(lines)
 
 
-def ideas_without_data_message(dates: list[UpcomingDate], business: str, today: date) -> str:
+def ideas_without_data_message(
+    dates: list[UpcomingDate], business: str, today: date, *, topic_names: Sequence[str] = ()
+) -> str:
     lines = [
-        textos.BUSINESS_LINE.format(business=business),
+        *_business_lines(business, topic_names),
         "",
         *_dates_section(dates, today),
         "",
@@ -162,7 +177,7 @@ def start_message(country: str) -> str:
     return textos.START.format(country=country_name(country))
 
 
-def _plain(text: str) -> str:
+def normalize(text: str) -> str:
     """Minúsculas, sin acentos y sin emojis ni símbolos al inicio."""
     decomposed = unicodedata.normalize("NFD", text.strip().lower())
     plain = "".join(char for char in decomposed if not unicodedata.combining(char))
@@ -171,32 +186,28 @@ def _plain(text: str) -> str:
 
 
 def is_see_others(text: str) -> bool:
-    return _plain(text) == textos.SEE_OTHERS
+    return normalize(text) == textos.SEE_OTHERS
 
 
 def is_today_button(text: str) -> bool:
-    return _plain(text) == _plain(textos.TODAY_BUTTON)
-
-
-def is_ideas(text: str) -> bool:
-    return _plain(text) in (textos.IDEAS_WORD, _plain(textos.IDEAS_BUTTON))
+    return normalize(text) == normalize(textos.TODAY_BUTTON)
 
 
 def is_cancel(text: str) -> bool:
-    return _plain(text) == textos.CANCEL_WORD
+    return normalize(text) == textos.CANCEL_WORD
 
 
 def _category_names() -> dict[str, BotCategory]:
     names = {}
     for category in SHOWN_CATEGORIES:
-        full_name = _plain(textos.CATEGORY_NAMES[category.value][1])
+        full_name = normalize(textos.CATEGORY_NAMES[category.value][1])
         names[full_name] = category
         names[full_name.split()[0]] = category
     return names
 
 
 def category_for(text: str) -> BotCategory | None:
-    return _category_names().get(_plain(text))
+    return _category_names().get(normalize(text))
 
 
 def headline_line(headline: Headline) -> str:
@@ -246,8 +257,8 @@ def detail_message(
 
 def find_trend(text: str, trends) -> Trend | None:
     """La tendencia cuyo nombre normalizado es igual al texto; si hay varias, la de más volumen."""
-    wanted = _plain(text)
-    matches = [trend for trend in trends if _plain(trend.term) == wanted]
+    wanted = normalize(text)
+    matches = [trend for trend in trends if normalize(trend.term) == wanted]
     return sort_by_volume(matches)[0] if matches else None
 
 

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from tendencias_bot import messages, textos
+from tendencias_bot import ideas_temas, messages, textos
 from tendencias_bot.adapters import telegram
 from tendencias_bot.adapters.capture_store import CaptureStore
 from tendencias_bot.capture import DB_PATH
@@ -28,6 +28,7 @@ from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary, category_trends
 from tendencias_bot.fechas import DATES
 from tendencias_bot.palabras_fuera import BLOCKED_WORDS
+from tendencias_bot.temas import TOPICS
 
 BOGOTA = ZoneInfo("America/Bogota")
 RETRY_WAIT_SECONDS = 30
@@ -64,6 +65,22 @@ def _summary_reply(text, day_trends, today, country):
     return Reply(shown, telegram.categories_keyboard())
 
 
+def _ideas_reply(text, day_trends, today, country, business):
+    """«ideas», con los temas del mensaje; `day_trends` es None si no hay datos."""
+    request = ideas_temas.read_topics(text, TOPICS)
+    names = [topic.name for topic in request.topics]
+    dates = pick_dates(DATES, country, today)
+    if day_trends is None:
+        shown = messages.ideas_without_data_message(dates, business, today, topic_names=names)
+    else:
+        topic_ids = [topic.category_ids for topic in request.topics] or None
+        ideas = pick_ideas(day_trends.trends, BLOCKED_WORDS, topic_ids)
+        shown = messages.ideas_message(
+            ideas, dates, business, day_trends.data_date, today, country, topic_names=names
+        )
+    return Reply(ideas_temas.with_note(shown, request, TOPICS), telegram.remove_keyboard())
+
+
 def _day_reply(text, day_trends, today, country, business):
     """La respuesta cuando ya hay tendencias del día."""
     if messages.is_see_others(text):
@@ -75,13 +92,8 @@ def _day_reply(text, day_trends, today, country, business):
         trends = category_trends(day_trends.trends, category)
         detail = messages.detail_message(category, trends, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
-    if messages.is_ideas(text):
-        ideas, dates = (
-            pick_ideas(day_trends.trends, BLOCKED_WORDS),
-            pick_dates(DATES, country, today),
-        )
-        shown = messages.ideas_message(ideas, dates, business, day_trends.data_date, today, country)
-        return Reply(shown, telegram.remove_keyboard())
+    if ideas_temas.has_ideas_word(text):
+        return _ideas_reply(text, day_trends, today, country, business)
     trend = messages.find_trend(text, day_trends.trends)
     if trend is not None:
         detail = messages.trend_detail_message(trend, day_trends.data_date, today, country)
@@ -95,14 +107,14 @@ def reply_for(text, store, country, business, open_url, sleep, now):
         return Reply(messages.start_message(country), telegram.today_keyboard())
     if messages.is_cancel(text):
         return Reply(textos.CANCELLED, telegram.remove_keyboard())
-    if messages.is_ideas(text) and not business:
+    if ideas_temas.is_topics_request(text):
+        return Reply(ideas_temas.topics_message(TOPICS), telegram.remove_keyboard())
+    if ideas_temas.has_ideas_word(text) and not business:
         return Reply(messages.no_business_message(), telegram.remove_keyboard())
     day_trends = get_day_trends(store, country, open_url, sleep, now)
     today = _today(now)
-    if day_trends is None and messages.is_ideas(text):
-        dates = pick_dates(DATES, country, today)
-        shown = messages.ideas_without_data_message(dates, business, today)
-        return Reply(shown, telegram.remove_keyboard())
+    if day_trends is None and ideas_temas.has_ideas_word(text):
+        return _ideas_reply(text, None, today, country, business)
     if day_trends is None:
         return Reply(messages.no_data_message())
     return _day_reply(text, day_trends, today, country, business)
