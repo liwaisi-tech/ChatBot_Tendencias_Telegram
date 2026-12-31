@@ -15,13 +15,13 @@ from tendencias_bot.domain.dates import UpcomingDate, pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.trend import Trend
 from tendencias_bot.fechas import DATES
-from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 from tendencias_bot.messages import (
     TELEGRAM_LIMIT,
     ideas_message,
     is_ideas,
     no_business_message,
 )
+from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trends_internal_2026-12-02.html"
 DAY = date(2026, 12, 2)
