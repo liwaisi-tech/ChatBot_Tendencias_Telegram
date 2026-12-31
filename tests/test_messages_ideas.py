@@ -15,10 +15,10 @@ from tendencias_bot.domain.dates import UpcomingDate, pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.trend import Trend
 from tendencias_bot.fechas import DATES
+from tendencias_bot.ideas_temas import has_ideas_word
 from tendencias_bot.messages import (
     TELEGRAM_LIMIT,
     ideas_message,
-    is_ideas,
     no_business_message,
 )
 from tendencias_bot.palabras_fuera import BLOCKED_WORDS
@@ -148,12 +148,17 @@ def test_no_business_message_explains_how_to_set_it():
     "text", ["ideas", "Ideas", "IDEAS", " ideas ", "Ideas para mi negocio", "💡 ideas"]
 )
 def test_recognizes_the_ideas_command(text):
-    assert is_ideas(text)
+    assert has_ideas_word(text)
 
 
-@pytest.mark.parametrize("text", ["dame ideas", "ideas para", "", "resumen"])
+@pytest.mark.parametrize("text", ["ideal", "", "resumen"])
 def test_other_texts_are_not_the_ideas_command(text):
-    assert not is_ideas(text)
+    assert not has_ideas_word(text)
+
+
+@pytest.mark.parametrize("text", ["dame ideas", "ideas para"])
+def test_phrases_with_the_word_ideas_are_the_ideas_command(text):
+    assert has_ideas_word(text)
 
 
 def test_c14_today_and_tomorrow_are_written_in_words():
