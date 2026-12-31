@@ -4,7 +4,7 @@
 
 Implementada. Ajuste del 28 de diciembre de 2026 (fechas que vienen): Implementada.
 Ajuste del 31 de diciembre de 2026 (México): Implementado (2026-12-31). Aprobado por la responsable el 2026-12-31.
-Ajuste del 31 de diciembre de 2026 (palabras de política, C2b): Aprobado por la responsable el 2026-12-31.
+Ajuste del 31 de diciembre de 2026 (palabras de política, C2b): Implementado (2026-12-31). Aprobado por la responsable el 2026-12-31.
 
 ## Problema
 
@@ -144,6 +144,7 @@ Fuentes, revisadas por la responsable el 28 de diciembre de 2026:
 - **Y** la tendencia excluida no ocupa su tema: si hay otra tendencia apta del mismo tema, sale esa (C3 se aplica sobre las que quedan).
 - **Y** con la captura real `tests/fixtures/trends_internal_CO_2026-12-27_noche.html` (tomada a las 20:24, donde Google le dio a «decreto» el número 3 y a «hezbolá» el 11), salen, en este orden: «crystal palace - arsenal», «loteria de boyaca 26 de diciembre 2026», «servicio geológico colombiano», «aeropuerto internacional el dorado» e «iphone».
 - **Y** con la captura de C3 las ideas no cambian.
+- **Y** si la lista trae una palabra vacía o de solo espacios (por ejemplo `""` o `" "`), esa se ignora y las demás siguen funcionando: una línea mal escrita no deja «ideas» sin tendencias (decidido el 2026-12-31).
 - **Y** el resumen, el detalle de una categoría y la búsqueda por nombre no usan esta lista.
 
 ### C3: Una por tema
@@ -327,6 +328,8 @@ Con el ajuste del 31 de diciembre de 2026 (palabras de política, C2b), las llam
 
 - todas las de `tests/test_ideas.py`
 - `tests/test_messages_ideas.py::test_spec_example_with_the_real_fixture`
+- `tests/test_bot_ideas.py::test_c1_the_command_gets_the_date_line_and_the_business`
+- `tests/test_bot_ideas.py::test_c1b_a_trend_named_ideas_does_not_win_over_the_command`
 
 ## Decisiones
 

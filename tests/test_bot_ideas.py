@@ -29,6 +29,7 @@ from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary
 from tendencias_bot.domain.trend import Trend
 from tendencias_bot.fechas import DATES
+from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 
 DATE_LINE = "📅 Tendencias de Colombia del 2 de diciembre de 2026"
 DATES_OF_THE_DAY = pick_dates(DATES, "CO", TODAY)
@@ -49,7 +50,12 @@ def test_c1_the_command_gets_the_date_line_and_the_business(store, business, tex
 
     assert reply.text.splitlines()[:2] == [DATE_LINE, "Negocio: panadería en Bogotá"]
     assert reply.text == messages.ideas_message(
-        pick_ideas(trends_of_the_day()), DATES_OF_THE_DAY, business, TODAY, TODAY, "CO"
+        pick_ideas(trends_of_the_day(), BLOCKED_WORDS),
+        DATES_OF_THE_DAY,
+        business,
+        TODAY,
+        TODAY,
+        "CO",
     )
     assert reply.html is False
 
@@ -60,7 +66,7 @@ def test_c1b_a_trend_named_ideas_does_not_win_over_the_command(business):
     reply = bot._day_reply("ideas", day, TODAY, "CO", business)
 
     assert reply.text == messages.ideas_message(
-        pick_ideas(day.trends), DATES_OF_THE_DAY, business, TODAY, TODAY, "CO"
+        pick_ideas(day.trends, BLOCKED_WORDS), DATES_OF_THE_DAY, business, TODAY, TODAY, "CO"
     )
     assert reply.html is False
 

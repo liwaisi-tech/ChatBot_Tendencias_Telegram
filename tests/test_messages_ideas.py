@@ -21,6 +21,7 @@ from tendencias_bot.messages import (
     is_ideas,
     no_business_message,
 )
+from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trends_internal_2026-12-02.html"
 DAY = date(2026, 12, 2)
@@ -59,7 +60,7 @@ def test_spec_example_with_the_real_fixture(business):
 
     dates = pick_dates(DATES, "CO", JAN_4)
 
-    message = ideas_message(pick_ideas(trends), dates, business, JAN_4, JAN_4, "CO")
+    message = ideas_message(pick_ideas(trends, BLOCKED_WORDS), dates, business, JAN_4, JAN_4, "CO")
 
     assert message == EXAMPLE
 

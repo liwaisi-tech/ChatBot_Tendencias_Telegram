@@ -27,6 +27,7 @@ from tendencias_bot.domain.dates import pick_dates
 from tendencias_bot.domain.ideas import pick_ideas
 from tendencias_bot.domain.summary import build_summary, category_trends
 from tendencias_bot.fechas import DATES
+from tendencias_bot.palabras_fuera import BLOCKED_WORDS
 
 BOGOTA = ZoneInfo("America/Bogota")
 RETRY_WAIT_SECONDS = 30
@@ -75,7 +76,10 @@ def _day_reply(text, day_trends, today, country, business):
         detail = messages.detail_message(category, trends, day_trends.data_date, today, country)
         return Reply(detail, telegram.remove_keyboard(), html=True)
     if messages.is_ideas(text):
-        ideas, dates = pick_ideas(day_trends.trends), pick_dates(DATES, country, today)
+        ideas, dates = (
+            pick_ideas(day_trends.trends, BLOCKED_WORDS),
+            pick_dates(DATES, country, today),
+        )
         shown = messages.ideas_message(ideas, dates, business, day_trends.data_date, today, country)
         return Reply(shown, telegram.remove_keyboard())
     trend = messages.find_trend(text, day_trends.trends)
