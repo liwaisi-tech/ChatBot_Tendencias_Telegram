@@ -28,7 +28,7 @@ La persona sabe qué temas le sirven, pero no puede pedirlos ni sabe cuáles exi
 ## Definiciones
 
 - **Texto normalizado**: la misma regla de las especificaciones 004, 005 y 007. Minúsculas, sin tildes, sin espacios al inicio o al final y sin emojis ni símbolos al inicio.
-- **Palabra**: cada pedazo del texto normalizado al separarlo por espacios y comas.
+- **Palabra**: cada pedazo del texto normalizado al separarlo por espacios y comas, sin los signos `¿ ? ¡ ! . : ;` del inicio y del final. Así, «¿ideas?» es la palabra «ideas» y «comida.» es la palabra «comida» (decidido el 2026-12-31).
 - **Tendencia apta**: la definición de la 007. Tiene categoría de Google, no trae el 14 ni el 10, y no contiene una palabra de `palabras_fuera.py` (007 C2 y C2b).
 - **Tema pedido**: una fila de la tabla de temas que la persona nombró con alguna de sus palabras aceptadas.
 
@@ -140,6 +140,7 @@ Una palabra no reconocida es una que no es de relleno, no está en la tabla de t
 - **Entonces** las fechas salen igual que en la 007 (C11 a C16).
 - **Y** con `RUBRO` vacío responde como la 007 C5, antes de leer los temas y sin consultar a Google.
 - **Y** con datos viejos o sin datos, aplica la 007 C7. Sin datos, después de «Negocio: …» va igual la línea «Temas: …» de C7.
+- **Y** con datos viejos o sin datos, las notas de C8 y C9 salen igual y en el mismo lugar: al final si hay algún tema, al inicio si no hay ninguno (decidido el 2026-12-31).
 
 ### C11: Sin consultas extra
 
@@ -233,3 +234,4 @@ La responsable aprobó este cambio el 2026-12-31.
 ## Preguntas abiertas
 
 - Ninguna. «Sin relleno con otros temas» se confirmó el 2026-12-31 (C6).
+- La puntuación de las palabras (Definiciones) y las notas con datos viejos o sin datos (C10) se decidieron el 2026-12-31, antes de implementar.
